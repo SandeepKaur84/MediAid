@@ -10,7 +10,7 @@ const Home = () => {
   return (
     <div className="font-sans text-gray-800 bg-white">
       {/* 🌟 Hero Section */}
-      <section className="flex flex-col-reverse md:flex-row items-center justify-between min-h-[90vh] px-8 md:px-20 gap-12 bg-gradient-to-r from-[#E8ECFF] via-[#EEF0FF] to-[#F8FAFF]">
+      <section className="flex flex-col-reverse md:flex-row items-center justify-between min-h-[90vh] px-8 md:px-20 gap-12 bg-linear-to-r from-[#E8ECFF] via-[#EEF0FF] to-[#F8FAFF]">
         {/* Text Content */}
         <div className="max-w-xl text-center md:text-left space-y-6">
           <h1 className="text-5xl md:text-6xl font-extrabold leading-tight text-[#2A3CAD] drop-shadow-sm">
@@ -44,7 +44,7 @@ const Home = () => {
       {/* 🔍 Find by Speciality Section */}
       <section
         id="speciality"
-        className="py-24 px-8 md:px-20 bg-gradient-to-b from-[#F6F8FF] to-white"
+        className="py-24 px-8 md:px-20 bg-linear-to-b from-[#F6F8FF] to-white"
       >
         <div className="max-w-7xl mx-auto text-center">
           <h2 className="text-4xl md:text-5xl font-extrabold text-[#2A3CAD] mb-14">
@@ -86,7 +86,7 @@ const Home = () => {
       </section>
 
       {/* 🚀 Call-to-Action Banner */}
-      <section className="bg-gradient-to-r from-[#2A3CAD] to-[#5C6FFF] text-white py-16 px-8 md:px-20 text-center">
+      <section className="bg-linear-to-r from-[#2A3CAD] to-[#5C6FFF] text-white py-16 px-8 md:px-20 text-center">
         <div className="max-w-4xl mx-auto space-y-6">
           <h2 className="text-3xl md:text-4xl font-bold">
             Ready to Take Control of Your Health?
