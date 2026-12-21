@@ -1,7 +1,7 @@
 import Doctor from "../models/Doctor.js";
 import Appointment from "../models/Appointment.js";
 
-const EDITABLE = ["name", "speciality", "degree", "experience", "about", "fees", "address", "email", "password"];
+const EDITABLE = ["name", "speciality", "gender", "degree", "experience", "about", "fees", "address", "email", "password"];
 const pick = (body) =>
   Object.fromEntries(EDITABLE.filter((k) => body[k] !== undefined && body[k] !== "").map((k) => [k, body[k]]));
 

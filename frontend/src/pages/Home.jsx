@@ -1,7 +1,7 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Sparkles, Search, Ticket, Star, ShieldCheck, ArrowRight, Clock, Stethoscope, CalendarCheck } from "lucide-react";
-import headerImg from "../assets/header_img.webp";
+import { makeAvatar } from "../utils/avatar";
 import { specialityData } from "../assets/assets";
 import useDoctors from "../hooks/useDoctors";
 import DoctorCard from "../components/DoctorCard";
@@ -28,6 +28,13 @@ const FEATURES = [
     to: "/doctors",
     cta: "Browse top rated",
   },
+];
+
+// Hero illustration: three doctors drawn with the same avatar style as the doctor cards.
+const HERO_TEAM = [
+  { src: makeAvatar({ skin: 2, hairStyle: "side", hairColor: "darkBrown", scrubs: 1, beard: true, transparent: true }), cls: "left-[2%] w-[46%] bottom-0 z-10" },
+  { src: makeAvatar({ skin: 0, hairStyle: "bun", hairColor: "brown", scrubs: 3, glasses: true, transparent: true }), cls: "right-[2%] w-[46%] bottom-0 z-10" },
+  { src: makeAvatar({ skin: 1, hairStyle: "long", hairColor: "black", scrubs: 0, transparent: true }), cls: "left-1/2 -translate-x-1/2 w-[60%] bottom-0 z-20" },
 ];
 
 const STEPS = [
@@ -81,8 +88,21 @@ const Home = () => {
           </div>
 
           <div className="relative mx-auto w-full max-w-lg">
-            <div className="overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-500 to-brand-700 shadow-card-hover">
-              <img src={headerImg} alt="Doctors at MediAid" className="mx-auto w-full object-contain pt-6" />
+            <div className="relative isolate aspect-[5/4] overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-400 to-brand-700 shadow-card-hover">
+              {/* soft decorative shapes */}
+              <div className="absolute -left-10 -top-10 h-48 w-48 rounded-full bg-white/10" />
+              <div className="absolute -right-8 top-16 h-32 w-32 rounded-full bg-white/10" />
+              <svg viewBox="0 0 24 24" className="absolute right-10 top-8 h-10 w-10 fill-white/25" aria-hidden="true">
+                <path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z" />
+              </svg>
+              <svg viewBox="0 0 24 24" className="absolute left-12 top-1/3 h-6 w-6 fill-white/20" aria-hidden="true">
+                <path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z" />
+              </svg>
+              <div className="absolute inset-x-[8%] bottom-0 h-1/3 rounded-t-[50%] bg-white/10" />
+              {HERO_TEAM.map(({ src, cls }, i) => (
+                <img key={i} src={src} alt="" className={`absolute ${cls}`} />
+              ))}
+              <span className="sr-only">Illustration of three MediAid doctors</span>
             </div>
             {/* Floating cards */}
             <div className="card absolute -left-4 top-10 hidden items-center gap-3 p-3 pr-5 sm:flex animate-fade-up">
@@ -94,7 +114,7 @@ const Home = () => {
                 <p className="font-bold text-slate-900">#04 · ~15 min</p>
               </div>
             </div>
-            <div className="card absolute -right-4 bottom-10 hidden items-center gap-3 p-3 pr-5 sm:flex animate-fade-up">
+            <div className="card absolute -right-4 -bottom-6 hidden items-center gap-3 p-3 pr-5 sm:flex animate-fade-up">
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-amber-50 text-amber-500">
                 <Star className="h-5 w-5 fill-amber-400" />
               </span>

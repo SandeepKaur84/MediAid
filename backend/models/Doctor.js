@@ -5,6 +5,7 @@ const doctorSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
     speciality: { type: String, required: true },
+    gender: { type: String, enum: ["female", "male", "other"] }, // used for the generated avatar
     degree: String,
     experience: String,
     about: String,

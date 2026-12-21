@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../api/api";
-import { doctors as demoDoctors, defaultDoctorImage } from "../assets/assets";
+import { doctors as demoDoctors } from "../assets/assets";
+import { avatarFor } from "../utils/avatar";
 
 // Doctors added by the admin (from the API) + the built-in demo doctors,
 // each with its average rating. Fetched once and shared by every component.
@@ -15,7 +16,7 @@ const loadDoctors = () => {
     api.get("/doctors").then((r) => r.data).catch(() => []),
     api.get("/reviews/summary").then((r) => r.data).catch(() => ({})),
   ]).then(([fromApi, ratings]) => {
-    const all = [...fromApi.map((d) => ({ ...d, image: d.image || defaultDoctorImage })), ...demoDoctors];
+    const all = [...fromApi.map((d) => ({ ...d, image: d.image || avatarFor(d._id, d.gender) })), ...demoDoctors];
     cache = withRatings(all, ratings);
     return cache;
   });

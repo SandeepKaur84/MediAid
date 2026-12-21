@@ -26,7 +26,7 @@ const TABS = [
   { key: "appointments", label: "Appointments", Icon: CalendarDays },
 ];
 
-const EMPTY_DOCTOR = { name: "", email: "", password: "", speciality: SPECIALITIES[0], degree: "", experience: "", fees: "" };
+const EMPTY_DOCTOR = { name: "", email: "", password: "", speciality: SPECIALITIES[0], gender: "", degree: "", experience: "", fees: "" };
 
 const Table = ({ headers, rows, empty }) => (
   <div className="card overflow-x-auto">
@@ -186,6 +186,17 @@ function AdminDashboard() {
                 {SPECIALITIES.map((s) => (
                   <option key={s}>{s}</option>
                 ))}
+              </select>
+              <select
+                value={newDoctor.gender}
+                onChange={(e) => setNewDoctor({ ...newDoctor, gender: e.target.value })}
+                className="input"
+                aria-label="Gender (for avatar)"
+              >
+                <option value="">Gender (for avatar)</option>
+                <option value="female">Female</option>
+                <option value="male">Male</option>
+                <option value="other">Other</option>
               </select>
               {field("degree", "Degree (e.g. MBBS)")}
               {field("experience", "Experience (e.g. 5 Years)")}
