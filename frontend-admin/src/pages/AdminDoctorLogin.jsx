@@ -68,11 +68,11 @@ function AdminDoctorLogin() {
         <form onSubmit={handleLogin} className="mt-6 space-y-4">
           <div>
             <label htmlFor="email" className="label">Email</label>
-            <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className="input" placeholder={role === "admin" ? "admin@mediaid.test" : ""} />
+            <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className="input" placeholder={role === "admin" ? "admin@mediaid.test" : "doctor@mediaid.test"} />
           </div>
           <div>
             <label htmlFor="password" className="label">Password</label>
-            <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required className="input" placeholder={role === "admin" ? "Admin@123" : ""} />
+            <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required className="input" placeholder={role === "admin" ? "Admin@123" : "Doctor@123"} />
           </div>
           {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
           <button type="submit" disabled={loading} className="btn-primary w-full py-3">
