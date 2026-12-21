@@ -19,6 +19,11 @@ const loadDoctors = () => {
     const all = [...fromApi.map((d) => ({ ...d, image: d.image || avatarFor(d._id, d.gender) })), ...demoDoctors];
     cache = withRatings(all, ratings);
     return cache;
+  }).catch((err) => {
+    // Never leave the page without doctors: fall back to the demo list.
+    console.error("Failed to load doctors", err);
+    cache = withRatings(demoDoctors, {});
+    return cache;
   });
   return pending;
 };

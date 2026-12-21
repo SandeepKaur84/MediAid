@@ -11,8 +11,12 @@ export const addReview = async (req, res) => {
 
     const appointment = await Appointment.findOne({ _id: appointmentId, userId: req.user._id });
     if (!appointment) return res.status(404).json({ message: "Appointment not found" });
-    if (!["approved", "completed"].includes(appointment.status))
-      return res.status(400).json({ message: "You can review a doctor after your appointment is approved" });
+    // Reviews only after the visit: completed, or approved with the date already past.
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const visited =
+      appointment.status === "completed" || (appointment.status === "approved" && appointment.date < today);
+    if (!visited) return res.status(400).json({ message: "You can review a doctor after your visit" });
     if (appointment.reviewed) return res.status(400).json({ message: "You already reviewed this appointment" });
 
     const review = await Review.create({

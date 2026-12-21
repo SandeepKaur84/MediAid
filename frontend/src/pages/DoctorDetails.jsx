@@ -157,7 +157,7 @@ const DoctorDetails = () => {
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-slate-500">No reviews yet. Patients can review after their appointment is approved.</p>
+              <p className="text-sm text-slate-500">No reviews yet. Patients can review after their visit.</p>
             )}
           </div>
         </div>

@@ -10,7 +10,7 @@ const SCRUBS = ["#148085", "#2563eb", "#4f46e5", "#be123c", "#059669", "#0284c7"
 const shade = (hex, amt) => {
   const n = parseInt(hex.slice(1), 16);
   const c = (v) => Math.max(0, Math.min(255, Math.round(v * (1 - amt))));
-  return `#${[(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => c(v).toString(16).padStart(2, "0")).join("")}`;
+  return `#${[(n >>> 16) & 255, (n >>> 8) & 255, n & 255].map((v) => c(v).toString(16).padStart(2, "0")).join("")}`;
 };
 
 const HAIR_BACK = {
@@ -86,11 +86,11 @@ export const avatarFor = (seed, gender) => {
   const styles = female ? ["long", "bob", "bun"] : ["short", "side"];
   return makeAvatar({
     skin: n % SKIN.length,
-    hairStyle: styles[(n >> 3) % styles.length],
-    hairColor: ["black", "darkBrown", "brown"][(n >> 5) % 3],
-    bg: (n >> 7) % BACKGROUNDS.length,
-    scrubs: (n >> 9) % SCRUBS.length,
-    glasses: (n >> 11) % 4 === 0,
-    beard: !female && gender === "male" && (n >> 13) % 3 === 0,
+    hairStyle: styles[(n >>> 3) % styles.length],
+    hairColor: ["black", "darkBrown", "brown"][(n >>> 5) % 3],
+    bg: (n >>> 7) % BACKGROUNDS.length,
+    scrubs: (n >>> 9) % SCRUBS.length,
+    glasses: (n >>> 11) % 4 === 0,
+    beard: !female && gender === "male" && (n >>> 13) % 3 === 0,
   });
 };

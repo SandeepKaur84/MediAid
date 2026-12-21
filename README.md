@@ -27,8 +27,12 @@ It is fully rule-based ([`frontend/src/data/symptoms.js`](./frontend/src/data/sy
 - *My Appointments* shows **how many patients are ahead** and an **estimated wait time** (15 minutes per patient), refreshing every 30 seconds.
 - The doctor clicks **Mark done** after each patient and the queue moves forward for everyone.
 
+| Patient: token & live wait | Doctor: today's queue |
+|---|---|
+| ![My appointments with queue token](./docs/screenshots/MyAppointments.webp) | ![Doctor dashboard](./docs/screenshots/DoctorDashboard.webp) |
+
 ### 3. Verified ratings & reviews
-- Only patients with a **real, confirmed appointment** can rate a doctor, once per visit.
+- Only patients who have **actually had the visit** can rate a doctor, once per appointment.
 - Average ratings appear on doctor cards, and the doctor list can be **sorted by "Top rated"**.
 - Reviews show on the doctor's profile and on the doctor's own dashboard.
 
@@ -41,6 +45,9 @@ It is fully rule-based ([`frontend/src/data/symptoms.js`](./frontend/src/data/sy
 
 ### Doctor profile & booking: live slot availability
 ![Doctor details and booking](./docs/screenshots/DoctorDetails.webp)
+
+### Admin panel: add and remove doctors, view patients and appointments
+![Admin panel](./docs/screenshots/AdminDashboard.webp)
 
 | Staff panel (Admin / Doctor login) | Mobile |
 |---|---|
@@ -113,7 +120,21 @@ cd frontend && npm install && npm run dev
 cd frontend-admin && npm install && npm run dev
 ```
 
-**Create the first admin.** Only the first admin can be created without logging in:
+**Demo accounts (quickest start).** Create ready-made accounts in your local database:
+
+```bash
+cd backend && npm run seed
+```
+
+| Role | Where to log in | Email | Password |
+|---|---|---|---|
+| Admin | Staff panel → **Admin** (http://localhost:5174) | `admin@mediaid.test` | `Admin@123` |
+| Doctor | Staff panel → **Doctor** | `doctor@mediaid.test` (Neurologist) · `doctor2@mediaid.test` (General physician) | `Doctor@123` |
+| Patient | Patient site → **Login** (http://localhost:5173) | `patient@mediaid.test` | `Patient@123` |
+
+> These are for local development only. Change or remove them before deploying.
+
+**Or create the first admin yourself.** Only the first admin can be created without logging in:
 
 ```bash
 curl -X POST http://localhost:5000/api/auth/admin/register \
@@ -152,5 +173,7 @@ Then log in to the staff panel as **Admin** and add doctors under **Manage Docto
 | POST | `/api/contact/send` | Public |
 
 ---
+
+> Screenshots of the patient and doctor dashboards use fictional demo data.
 
 > ⚠️ The symptom checker gives general guidance only and is **not a medical diagnosis**. In an emergency, call **112**.

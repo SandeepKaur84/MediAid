@@ -102,7 +102,10 @@ const MyAppointments = () => {
 
   const t = today();
   const groups = {
-    upcoming: appointments.filter((a) => ["pending", "approved"].includes(a.status) && a.date >= t),
+    // Soonest first, so today's queue token is at the top.
+    upcoming: appointments
+      .filter((a) => ["pending", "approved"].includes(a.status) && a.date >= t)
+      .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time, undefined, { numeric: true })),
     past: appointments.filter((a) => a.status === "completed" || (a.status !== "cancelled" && a.date < t)),
     cancelled: appointments.filter((a) => a.status === "cancelled"),
   };
@@ -150,7 +153,8 @@ const MyAppointments = () => {
             const doctor = doctorById.get(apt.doctorId);
             const status = STATUS[apt.status];
             const showQueue = apt.status === "approved" && apt.token && apt.date >= t;
-            const canReview = ["approved", "completed"].includes(apt.status) && !apt.reviewed && apt.date <= t;
+            // Only after the visit: marked done by the doctor, or a confirmed visit whose date has passed.
+            const canReview = !apt.reviewed && (apt.status === "completed" || (apt.status === "approved" && apt.date < t));
 
             return (
               <div key={apt._id} className="card p-5 animate-fade-up">
