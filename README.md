@@ -79,7 +79,7 @@ It is fully rule-based ([`frontend/src/data/symptoms.js`](./frontend/src/data/sy
 **Admins** (staff panel)
 - Dashboard stats (doctors, patients, appointments)
 - Add and remove doctors (doctor accounts are created here)
-- View all patients and appointments
+- View all patients and appointments; approve, decline or complete any booking (including the built-in demo doctors, who have no login)
 
 **Security**
 - Role-based access (patient / doctor / admin) checked on every API route

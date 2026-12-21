@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Users, CalendarDays, Stethoscope, LogOut, LayoutDashboard } from "lucide-react";
+import { Users, CalendarDays, Stethoscope, LogOut, LayoutDashboard, Check, X, CheckCheck } from "lucide-react";
 import api, { logout } from "../../api/api";
 
 const SPECIALITIES = [
@@ -17,6 +17,15 @@ const STATUS_CLS = {
   approved: "bg-emerald-50 text-emerald-700",
   completed: "bg-brand-50 text-brand-700",
   cancelled: "bg-slate-100 text-slate-500",
+};
+
+// Built-in demo doctors on the patient site (no login of their own).
+// Bookings with them are approved by the admin from the Appointments tab.
+const DEMO_DOCTORS = {
+  doc1: "Dr. Ananya Sharma", doc2: "Dr. Neha Gupta", doc3: "Dr. Priya Kapoor", doc4: "Dr. Arjun Verma",
+  doc5: "Dr. Vikram Singh", doc6: "Dr. Meera Iyer", doc7: "Dr. Rohit Malhotra", doc8: "Dr. Sneha Nair",
+  doc9: "Dr. Kavita Joshi", doc10: "Dr. Aditya Khanna", doc11: "Dr. Nidhi Arora", doc12: "Dr. Karan Batra",
+  doc13: "Dr. Rajesh Mehta", doc14: "Dr. Pooja Sethi", doc15: "Dr. Rhea Malhotra",
 };
 
 const TABS = [
@@ -78,7 +87,30 @@ function AdminDashboard() {
       .catch(() => setError("Could not load admin data. Is the backend running?"));
   }, []);
 
-  const doctorName = (id) => doctors.find((d) => d._id === id)?.name || id;
+  const doctorName = (id) => doctors.find((d) => d._id === id)?.name || DEMO_DOCTORS[id] || id;
+  const pendingCount = appointments.filter((a) => a.status === "pending").length;
+
+  const updateStatus = async (id, status) => {
+    try {
+      const { data } = await api.put(`/admin/appointments/${id}/status`, { status });
+      setAppointments((prev) => prev.map((a) => (a._id === id ? { ...a, status: data.status, token: data.token } : a)));
+    } catch (err) {
+      alert(err.response?.data?.message || "Could not update appointment");
+    }
+  };
+
+  const actions = (a) => {
+    const btn = (status, label, Icon, cls) => (
+      <button onClick={() => updateStatus(a._id, status)} className={`${cls} px-3 py-1.5 text-xs`}>
+        <Icon className="h-3.5 w-3.5" /> {label}
+      </button>
+    );
+    if (a.status === "pending")
+      return <div className="flex gap-2">{btn("approved", "Approve", Check, "btn-primary")}{btn("cancelled", "Decline", X, "btn-outline")}</div>;
+    if (a.status === "approved")
+      return <div className="flex gap-2">{btn("completed", "Mark done", CheckCheck, "btn-primary")}{btn("cancelled", "Cancel", X, "btn-outline")}</div>;
+    return <span className="text-xs text-slate-400">—</span>;
+  };
 
   const handleLogout = () => {
     logout();
@@ -134,6 +166,9 @@ function AdminDashboard() {
               }`}
             >
               <Icon size={18} /> {label}
+              {key === "appointments" && pendingCount > 0 && (
+                <span className="ml-auto rounded-full bg-amber-400 px-2 text-xs font-bold text-slate-900">{pendingCount}</span>
+              )}
             </button>
           ))}
         </nav>
@@ -246,7 +281,7 @@ function AdminDashboard() {
 
         {activeTab === "appointments" && (
           <Table
-            headers={["Patient", "Doctor", "Date", "Time", "Status"]}
+            headers={["Patient", "Doctor", "Date", "Time", "Token", "Status", "Actions"]}
             empty="No appointments yet."
             rows={appointments.map((a) => (
               <tr key={a._id} className="border-t border-slate-100 hover:bg-slate-50">
@@ -254,7 +289,9 @@ function AdminDashboard() {
                 <td className="p-3">{doctorName(a.doctorId)}</td>
                 <td className="p-3">{a.date}</td>
                 <td className="p-3">{a.time}</td>
+                <td className="p-3">{a.token ? `#${String(a.token).padStart(2, "0")}` : "—"}</td>
                 <td className="p-3"><span className={`badge ${STATUS_CLS[a.status]}`}>{a.status}</span></td>
+                <td className="p-3">{actions(a)}</td>
               </tr>
             ))}
           />

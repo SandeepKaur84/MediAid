@@ -80,20 +80,23 @@ export const getDoctorProfile = async (req, res) => {
   }
 };
 
-// Allowed transitions for the doctor.
+// Allowed status transitions (used by doctors and admins).
 const TRANSITIONS = {
   approved: ["pending"],
   cancelled: ["pending", "approved"],
   completed: ["approved"],
 };
 
-export const updateAppointmentStatus = async (req, res) => {
+// Doctors may only change their own appointments; admins may change any
+// (including bookings with the built-in demo doctors, who have no login).
+const changeStatus = (ownOnly) => async (req, res) => {
   try {
     const { status } = req.body;
     if (!TRANSITIONS[status])
       return res.status(400).json({ message: "Status must be approved, cancelled or completed" });
 
-    const appointment = await Appointment.findOne({ _id: req.params.id, doctorId: String(req.user._id) });
+    const filter = ownOnly ? { _id: req.params.id, doctorId: String(req.user._id) } : { _id: req.params.id };
+    const appointment = await Appointment.findOne(filter);
     if (!appointment) return res.status(404).json({ message: "Appointment not found" });
     if (!TRANSITIONS[status].includes(appointment.status))
       return res.status(400).json({ message: `This appointment is already ${appointment.status}` });
@@ -112,3 +115,6 @@ export const updateAppointmentStatus = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
+export const updateAppointmentStatus = changeStatus(true);
+export const adminUpdateAppointmentStatus = changeStatus(false);
