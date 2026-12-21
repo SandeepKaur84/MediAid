@@ -1,139 +1,115 @@
 import React, { useState, useContext } from "react";
-import axios from "../api/api";
 import { useLocation, useNavigate } from "react-router-dom";
-import { AuthContext } from "../context/AuthContext"; // ✅ useContext import
+import { Sparkles, Ticket, Star } from "lucide-react";
+import api from "../api/api";
+import { AuthContext } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
+import Logo from "../components/Logo";
+
+const EMPTY = { fullName: "", email: "", password: "", age: "", gender: "", phone: "", address: "" };
 
 const Login = () => {
   const [isLogin, setIsLogin] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    password: "",
-    age: "",
-    gender: "",
-    phone: "",
-    address: "",
-  });
-
+  const [form, setForm] = useState(EMPTY);
   const navigate = useNavigate();
   const location = useLocation();
+  const toast = useToast();
+  const { login } = useContext(AuthContext);
   const redirectTo = location.state?.from || "/";
-  const { login } = useContext(AuthContext); // ✅ Access login from context
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
+  const set = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
     try {
       const { data } = isLogin
-        ? await axios.post("/users/login", { email: formData.email, password: formData.password })
-        : await axios.post("/users/register", formData);
-
-      // Registration also returns a token, so the patient is logged straight in.
+        ? await api.post("/users/login", { email: form.email, password: form.password })
+        : await api.post("/users/register", form);
       login(data.token);
+      toast.success(isLogin ? `Welcome back, ${data.fullName.split(" ")[0]}!` : "Account created — welcome to MediAid!");
       navigate(redirectTo, { replace: true });
     } catch (error) {
-      alert(error.response?.data?.message || "Something went wrong");
+      toast.error(error.response?.data?.message || "Something went wrong");
     } finally {
       setSubmitting(false);
     }
   };
 
-  return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-100">
-      <div className="bg-white p-8 rounded-2xl shadow-md w-full max-w-md">
-        <h2 className="text-2xl font-semibold text-center mb-6">
-          {isLogin ? "Patient Login" : "Create Patient Account"}
-        </h2>
+  const input = (name, placeholder, type = "text", extra = {}) => (
+    <div>
+      <label htmlFor={name} className="label">{placeholder}</label>
+      <input id={name} name={name} type={type} value={form[name]} onChange={set} required className="input" {...extra} />
+    </div>
+  );
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+  return (
+    <div className="container-page grid min-h-[calc(100vh-4rem)] items-center gap-10 py-12 lg:grid-cols-2">
+      <div className="hidden space-y-6 lg:block">
+        <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-slate-900">
+          Your health journey,<br /><span className="text-brand-600">simplified.</span>
+        </h1>
+        <ul className="space-y-4">
+          {[
+            [Sparkles, "Get matched to the right specialist with the symptom checker"],
+            [Ticket, "Receive a queue token and live wait time"],
+            [Star, "Rate doctors after your visit"],
+          ].map(([Icon, text]) => (
+            <li key={text} className="flex items-center gap-3 text-slate-700">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-600"><Icon className="h-5 w-5" /></span>
+              {text}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="card mx-auto w-full max-w-md p-8">
+        <div className="mb-6 flex justify-center lg:hidden"><Logo /></div>
+        <h2 className="text-2xl font-bold text-slate-900">{isLogin ? "Welcome back" : "Create your account"}</h2>
+        <p className="mt-1 text-sm text-slate-500">
+          {isLogin ? "Log in to book and manage appointments." : "It takes less than a minute."}
+        </p>
+
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           {!isLogin && (
             <>
-              <input
-                type="text"
-                name="fullName"
-                placeholder="Full Name"
-                className="w-full p-3 border rounded-md"
-                onChange={handleChange}
-                required
-              />
-              <input
-                type="number"
-                name="age"
-                placeholder="Age"
-                className="w-full p-3 border rounded-md"
-                onChange={handleChange}
-                required
-              />
-              <select
-                name="gender"
-                className="w-full p-3 border rounded-md"
-                onChange={handleChange}
-                required
-              >
-                <option value="">Select Gender</option>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Other">Other</option>
-              </select>
-              <input
-                type="text"
-                name="phone"
-                placeholder="Phone Number"
-                className="w-full p-3 border rounded-md"
-                onChange={handleChange}
-                required
-              />
-              <input
-                type="text"
-                name="address"
-                placeholder="Address"
-                className="w-full p-3 border rounded-md"
-                onChange={handleChange}
-                required
-              />
+              {input("fullName", "Full name")}
+              <div className="grid grid-cols-2 gap-3">
+                {input("age", "Age", "number", { min: 0, max: 120 })}
+                <div>
+                  <label htmlFor="gender" className="label">Gender</label>
+                  <select id="gender" name="gender" value={form.gender} onChange={set} required className="input">
+                    <option value="">Select</option>
+                    <option>Male</option>
+                    <option>Female</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+              </div>
+              {input("phone", "Phone number", "tel")}
+              {input("address", "Address")}
             </>
           )}
-          <input
-            type="email"
-            name="email"
-            placeholder="Email"
-            className="w-full p-3 border rounded-md"
-            onChange={handleChange}
-            required
-          />
-          <input
-            type="password"
-            name="password"
-            placeholder="Password"
-            minLength={6}
-            className="w-full p-3 border rounded-md"
-            onChange={handleChange}
-            required
-          />
+          {input("email", "Email", "email", { autoComplete: "email" })}
+          {input("password", "Password", "password", { minLength: 6, autoComplete: isLogin ? "current-password" : "new-password" })}
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full disabled:opacity-60 bg-[#2E3AA1] text-white p-3 rounded-md hover:bg-blue-700"
-          >
-            {submitting ? "Please wait..." : isLogin ? "Login" : "Sign Up"}
+          <button type="submit" disabled={submitting} className="btn-primary w-full py-3">
+            {submitting ? "Please wait…" : isLogin ? "Log in" : "Create account"}
           </button>
         </form>
 
-        <p className="text-center mt-4">
-          {isLogin ? "Don't have an account?" : "Already have an account?"}{" "}
-          <button
-            type="button"
-            onClick={() => setIsLogin(!isLogin)}
-            className="text-[#2E3AA1] hover:underline"
-          >
-            {isLogin ? "Sign Up" : "Login"}
+        <p className="mt-6 text-center text-sm text-slate-600">
+          {isLogin ? "New to MediAid?" : "Already have an account?"}{" "}
+          <button type="button" onClick={() => setIsLogin(!isLogin)} className="font-semibold text-brand-600 hover:underline">
+            {isLogin ? "Create an account" : "Log in"}
           </button>
+        </p>
+        <p className="mt-3 text-center text-xs text-slate-400">
+          Are you a doctor?{" "}
+          <a href={import.meta.env.VITE_ADMIN_URL || "http://localhost:5174/"} target="_blank" rel="noreferrer" className="underline">
+            Doctor login
+          </a>
         </p>
       </div>
     </div>

@@ -4,9 +4,13 @@ import {
   bookAppointment,
   getUserAppointments,
   cancelAppointment,
+  getBookedSlots,
 } from "../controllers/appointmentController.js";
 
 const router = express.Router();
+
+router.get("/booked", getBookedSlots); // public: which slots are taken
+
 router.use(protect, authorize("user"));
 
 router.post("/book", bookAppointment);

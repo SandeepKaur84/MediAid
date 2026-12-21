@@ -1,1 +1,53 @@
 @import "tailwindcss";
+
+/* ---------- Design tokens (clean medical) ---------- */
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-brand-50: #effcfb;
+  --color-brand-100: #d5f5f3;
+  --color-brand-200: #ade9e6;
+  --color-brand-300: #77d6d3;
+  --color-brand-400: #3fbab9;
+  --color-brand-500: #1f9e9f;
+  --color-brand-600: #148085;
+  --color-brand-700: #14676c;
+  --color-brand-800: #155358;
+  --color-brand-900: #16464b;
+
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px rgb(15 23 42 / 0.06);
+  --shadow-card-hover: 0 2px 4px rgb(15 23 42 / 0.05), 0 12px 32px rgb(15 23 42 / 0.10);
+
+  --animate-fade-up: fade-up 0.4s ease-out both;
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    @apply bg-slate-50 text-slate-800 antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+}
+
+/* ---------- Reusable component classes (usable in JSX and @apply) ---------- */
+@utility container-page { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60; }
+@utility btn-primary { @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:scale-[0.98]; }
+@utility btn-outline { @apply btn border border-slate-200 bg-white text-slate-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700; }
+@utility btn-ghost { @apply btn text-slate-600 hover:bg-slate-100; }
+@utility btn-danger { @apply btn border border-red-200 bg-white text-red-600 hover:bg-red-50; }
+@utility card { @apply rounded-2xl border border-slate-100 bg-white shadow-card; }
+@utility input { @apply w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 transition focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-100 disabled:bg-slate-50 disabled:text-slate-500; }
+@utility label { @apply mb-1.5 block text-sm font-medium text-slate-700; }
+@utility chip { @apply inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition; }
+@utility chip-off { @apply chip border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:text-brand-700; }
+@utility chip-on { @apply chip border-brand-600 bg-brand-600 text-white; }
+@utility badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize; }
+@utility section-title { @apply text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl; }
+@utility eyebrow { @apply text-sm font-semibold uppercase tracking-wider text-brand-600; }

@@ -10,9 +10,12 @@ const appointmentSchema = new mongoose.Schema(
     symptoms: { type: String, required: true, trim: true },
     status: {
       type: String,
-      enum: ["pending", "approved", "cancelled"],
+      enum: ["pending", "approved", "completed", "cancelled"],
       default: "pending",
     },
+    // Queue token for the doctor's day, assigned when the appointment is approved.
+    token: Number,
+    reviewed: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

@@ -1,135 +1,128 @@
-import React, { useContext, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import React, { useContext, useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { ChevronDown, Menu, X, User, CalendarCheck, LogOut, Sparkles } from "lucide-react";
 import { AuthContext } from "../context/AuthContext";
-import { ChevronDown, Stethoscope } from "lucide-react";
+import Logo from "./Logo";
 
 const ADMIN_URL = import.meta.env.VITE_ADMIN_URL || "http://localhost:5174/";
+
+const LINKS = [
+  { to: "/", label: "Home", end: true },
+  { to: "/doctors", label: "Find Doctors" },
+  { to: "/symptom-checker", label: "Symptom Checker", Icon: Sparkles },
+  { to: "/about", label: "About" },
+  { to: "/contact", label: "Contact" },
+];
+
+const linkCls = ({ isActive }) =>
+  `inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
+    isActive ? "bg-brand-50 text-brand-700" : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+  }`;
 
 const Navbar = () => {
   const { isLoggedIn, logout } = useContext(AuthContext);
   const navigate = useNavigate();
-  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const { pathname } = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountRef = useRef(null);
+
+  // Close menus on navigation and on outside click.
+  useEffect(() => {
+    setMenuOpen(false);
+    setAccountOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    const close = (e) => accountRef.current && !accountRef.current.contains(e.target) && setAccountOpen(false);
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, []);
 
   const handleLogout = () => {
     logout();
-    setDropdownOpen(false);
     navigate("/login");
   };
 
   return (
-    <nav className="bg-white shadow-md sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-        {/* 🩺 Logo + Name */}
-        <Link
-          to="/"
-          className="flex items-center space-x-2 text-2xl font-bold text-[#2E3AA1] hover:text-[#1F2C90] transition-all"
-        >
-          <Stethoscope className="text-[#2E3AA1]" size={28} />
-          <span>MediAid</span>
-        </Link>
+    <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/85 backdrop-blur-md">
+      <nav className="container-page flex h-16 items-center justify-between gap-4">
+        <Logo />
 
-        {/* 🔗 Navigation Links */}
-        <div className="flex space-x-6 items-center text-gray-700 font-medium">
-          <NavLink
-            to="/"
-            className={({ isActive }) =>
-              `hover:text-[#2E3AA1] transition ${
-                isActive ? "text-[#2E3AA1]" : ""
-              }`
-            }
-          >
-            Home
-          </NavLink>
-          <NavLink
-            to="/doctors"
-            className={({ isActive }) =>
-              `hover:text-[#2E3AA1] transition ${
-                isActive ? "text-[#2E3AA1]" : ""
-              }`
-            }
-          >
-            All Doctors
-          </NavLink>
-          <NavLink
-            to="/about"
-            className={({ isActive }) =>
-              `hover:text-[#2E3AA1] transition ${
-                isActive ? "text-[#2E3AA1]" : ""
-              }`
-            }
-          >
-            About
-          </NavLink>
-          <NavLink
-            to="/contact"
-            className={({ isActive }) =>
-              `hover:text-[#2E3AA1] transition ${
-                isActive ? "text-[#2E3AA1]" : ""
-              }`
-            }
-          >
-            Contact
-          </NavLink>
+        <div className="hidden items-center gap-1 lg:flex">
+          {LINKS.map(({ to, label, end, Icon }) => (
+            <NavLink key={to} to={to} end={end} className={linkCls}>
+              {Icon && <Icon className="h-4 w-4" />}
+              {label}
+            </NavLink>
+          ))}
+        </div>
 
-          {/* 👤 Auth Section */}
+        <div className="hidden items-center gap-2 lg:flex">
           {isLoggedIn ? (
-            <div className="relative">
-              {/* Dropdown Toggle */}
-              <button
-                onClick={() => setDropdownOpen((prev) => !prev)}
-                className="flex items-center bg-[#2E3AA1] text-white px-4 py-2 rounded-md hover:bg-[#24328C] transition-all"
-              >
-                My Account
-                <ChevronDown size={18} className="ml-2" />
+            <div className="relative" ref={accountRef}>
+              <button onClick={() => setAccountOpen((o) => !o)} className="btn-outline">
+                <User className="h-4 w-4" /> My Account <ChevronDown className="h-4 w-4" />
               </button>
-
-              {/* Dropdown Menu */}
-              {dropdownOpen && (
-                <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-100 z-50 animate-fadeIn">
-                  <Link
-                    to="/my-profile"
-                    className="block px-4 py-2 text-gray-700 hover:bg-gray-50 transition"
-                    onClick={() => setDropdownOpen(false)}
-                  >
-                    My Profile
+              {accountOpen && (
+                <div className="card absolute right-0 mt-2 w-52 overflow-hidden p-1.5 animate-fade-up">
+                  <Link to="/my-profile" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                    <User className="h-4 w-4" /> My Profile
                   </Link>
-                  <Link
-                    to="/my-appointments"
-                    className="block px-4 py-2 text-gray-700 hover:bg-gray-50 transition"
-                    onClick={() => setDropdownOpen(false)}
-                  >
-                    My Appointments
+                  <Link to="/my-appointments" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                    <CalendarCheck className="h-4 w-4" /> My Appointments
                   </Link>
-                  <button
-                    onClick={handleLogout}
-                    className="block w-full text-left px-4 py-2 text-red-600 hover:bg-gray-50 transition"
-                  >
-                    Logout
+                  <button onClick={handleLogout} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50">
+                    <LogOut className="h-4 w-4" /> Logout
                   </button>
                 </div>
               )}
             </div>
           ) : (
             <>
-              <Link
-                to="/login"
-                className="bg-[#2E3AA1] text-white px-4 py-2 rounded-md hover:bg-[#1F2C90] transition"
-              >
-                Patient Login
-              </Link>
-              <a
-                href={ADMIN_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="border border-[#2E3AA1] text-[#2E3AA1] px-4 py-2 rounded-md hover:bg-[#2E3AA1] hover:text-white transition"
-              >
-                Admin Panel
+              <a href={ADMIN_URL} target="_blank" rel="noreferrer" className="btn-ghost">
+                For Doctors
               </a>
+              <Link to="/login" className="btn-primary">
+                Login / Sign up
+              </Link>
             </>
           )}
         </div>
-      </div>
-    </nav>
+
+        <button onClick={() => setMenuOpen((o) => !o)} className="btn-ghost px-2.5 lg:hidden" aria-label="Toggle menu">
+          {menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+        </button>
+      </nav>
+
+      {/* Mobile menu */}
+      {menuOpen && (
+        <div className="border-t border-slate-100 bg-white lg:hidden animate-fade-up">
+          <div className="container-page flex flex-col gap-1 py-4">
+            {LINKS.map(({ to, label, end, Icon }) => (
+              <NavLink key={to} to={to} end={end} className={linkCls}>
+                {Icon && <Icon className="h-4 w-4" />}
+                {label}
+              </NavLink>
+            ))}
+            <div className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3">
+              {isLoggedIn ? (
+                <>
+                  <Link to="/my-profile" className="btn-outline">My Profile</Link>
+                  <Link to="/my-appointments" className="btn-outline">My Appointments</Link>
+                  <button onClick={handleLogout} className="btn-danger">Logout</button>
+                </>
+              ) : (
+                <>
+                  <Link to="/login" className="btn-primary">Login / Sign up</Link>
+                  <a href={ADMIN_URL} target="_blank" rel="noreferrer" className="btn-outline">For Doctors</a>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </header>
   );
 };
 

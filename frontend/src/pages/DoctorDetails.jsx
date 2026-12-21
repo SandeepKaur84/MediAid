@@ -1,8 +1,11 @@
-import React, { useContext, useMemo, useState } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import React, { useContext, useEffect, useMemo, useState } from "react";
+import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
+import { BadgeCheck, Briefcase, MapPin, GraduationCap, CalendarDays, ArrowLeft, MessageSquare } from "lucide-react";
 import api from "../api/api";
 import useDoctors from "../hooks/useDoctors";
 import { AuthContext } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
+import Stars, { RatingBadge } from "../components/Stars";
 
 // yyyy-mm-dd in the user's local timezone (toISOString() would shift to UTC).
 const toLocalDate = (d) =>
@@ -11,48 +14,74 @@ const toLocalDate = (d) =>
 const DATES = Array.from({ length: 7 }, (_, i) => {
   const d = new Date();
   d.setDate(d.getDate() + i + 1);
-  return toLocalDate(d);
+  return {
+    value: toLocalDate(d),
+    day: d.toLocaleDateString("en-IN", { weekday: "short" }),
+    date: d.getDate(),
+    month: d.toLocaleDateString("en-IN", { month: "short" }),
+  };
 });
 
-const TIME_SLOTS = Array.from({ length: 20 }, (_, i) => {
-  const hour = 10 + Math.floor(i / 2);
-  return `${hour}:${i % 2 ? "30" : "00"}`;
-});
+const SLOT_GROUPS = [
+  { label: "Morning", hours: [10, 11] },
+  { label: "Afternoon", hours: [12, 13, 14, 15] },
+  { label: "Evening", hours: [16, 17, 18, 19] },
+];
+const slotsFor = (hours) => hours.flatMap((h) => [`${h}:00`, `${h}:30`]);
+const pretty = (t) => {
+  const [h, m] = t.split(":").map(Number);
+  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`;
+};
 
 const DoctorDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const toast = useToast();
   const { isLoggedIn } = useContext(AuthContext);
   const { doctors, loading: doctorsLoading } = useDoctors();
   const doctor = useMemo(() => doctors.find((d) => d._id === id), [doctors, id]);
 
-  const [selectedDate, setSelectedDate] = useState("");
+  const [selectedDate, setSelectedDate] = useState(DATES[0].value);
   const [selectedTime, setSelectedTime] = useState("");
-  const [symptoms, setSymptoms] = useState("");
+  const [symptoms, setSymptoms] = useState(location.state?.symptoms || "");
+  const [booked, setBooked] = useState([]);
+  const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(false);
+
+  // Live slot availability for the chosen day.
+  useEffect(() => {
+    let active = true;
+    api
+      .get("/appointments/booked", { params: { doctorId: id, date: selectedDate } })
+      .then(({ data }) => active && setBooked(data))
+      .catch(() => active && setBooked([]));
+    return () => {
+      active = false;
+    };
+  }, [id, selectedDate]);
+
+  useEffect(() => {
+    api.get(`/reviews/doctor/${id}`).then(({ data }) => setReviews(data)).catch(() => setReviews([]));
+  }, [id]);
 
   const handleBook = async () => {
     if (!isLoggedIn) {
+      toast.info("Please log in to book an appointment.");
       navigate("/login", { state: { from: `/doctor/${id}` } });
       return;
     }
-    if (!selectedDate || !selectedTime || !symptoms.trim()) {
-      alert("Please select date, time, and enter symptoms.");
-      return;
-    }
+    if (!selectedTime) return toast.error("Please pick a time slot.");
+    if (!symptoms.trim()) return toast.error("Please describe your symptoms.");
 
     try {
       setLoading(true);
-      await api.post("/appointments/book", {
-        doctorId: doctor._id,
-        date: selectedDate,
-        time: selectedTime,
-        symptoms,
-      });
-      alert("Appointment booked successfully!");
+      await api.post("/appointments/book", { doctorId: id, date: selectedDate, time: selectedTime, symptoms });
+      toast.success("Appointment requested! You'll get a queue token once the doctor approves.");
       navigate("/my-appointments");
     } catch (err) {
-      alert(err.response?.data?.message || "Booking failed");
+      toast.error(err.response?.data?.message || "Booking failed");
+      if (err.response?.status === 409) setBooked((b) => [...b, selectedTime]);
     } finally {
       setLoading(false);
     }
@@ -60,93 +89,156 @@ const DoctorDetails = () => {
 
   if (!doctor)
     return doctorsLoading ? (
-      <p className="text-center py-20 text-gray-500">Loading...</p>
+      <p className="py-24 text-center text-slate-500">Loading…</p>
     ) : (
-      <div className="text-center py-20">
-        <p className="text-gray-600 mb-4">Doctor not found.</p>
-        <Link to="/doctors" className="text-blue-600 hover:underline">Browse all doctors</Link>
+      <div className="container-page py-24 text-center">
+        <p className="mb-4 text-slate-600">Doctor not found.</p>
+        <Link to="/doctors" className="btn-outline">Browse all doctors</Link>
       </div>
     );
 
-  const btn = (active) =>
-    `px-4 py-2 rounded-lg border text-sm font-medium transition-all ${
-      active ? "bg-[#3949AB] text-white" : "border-gray-300 hover:bg-gray-100"
-    }`;
-
   return (
-    <section className="min-h-screen bg-gray-50 py-16 px-8 md:px-20">
-      <div className="max-w-5xl mx-auto bg-white shadow-lg rounded-2xl p-8 flex flex-col md:flex-row gap-10">
-        <div className="md:w-1/3 flex justify-center">
-          <img src={doctor.image} alt={doctor.name} className="w-60 h-60 object-cover rounded-2xl shadow-md" />
-        </div>
+    <div className="container-page py-10">
+      <button onClick={() => navigate(-1)} className="btn-ghost mb-6 -ml-3">
+        <ArrowLeft className="h-4 w-4" /> Back
+      </button>
 
-        <div className="md:w-2/3 space-y-4">
-          <h2 className="text-2xl font-bold text-gray-900">{doctor.name}</h2>
-          <p className="text-blue-600 font-semibold">
-            {[doctor.degree, doctor.speciality].filter(Boolean).join(" - ")}
-          </p>
-          {doctor.experience && <p className="text-gray-600 text-sm">{doctor.experience}</p>}
-
-          <div className="pt-4">
-            <h3 className="font-semibold text-gray-800 mb-2">About</h3>
-            <p className="text-gray-600 text-sm leading-relaxed">
-              {doctor.about ||
-                `${doctor.name} has a strong commitment to delivering comprehensive medical care, focusing on preventive medicine, early diagnosis, and effective treatment strategies.`}
-            </p>
+      <div className="grid gap-8 lg:grid-cols-[1fr_420px]">
+        {/* Left: profile + reviews */}
+        <div className="space-y-8">
+          <div className="card flex flex-col gap-6 p-6 sm:flex-row">
+            <img src={doctor.image} alt={doctor.name} className="h-48 w-full rounded-2xl bg-brand-50 object-cover object-top sm:w-48" />
+            <div className="flex-1 space-y-3">
+              <span className="badge bg-brand-50 text-brand-700 normal-case">{doctor.speciality}</span>
+              <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900">
+                {doctor.name} <BadgeCheck className="h-5 w-5 text-brand-500" />
+              </h1>
+              <RatingBadge rating={doctor.rating} count={doctor.reviewCount} />
+              <ul className="space-y-1.5 text-sm text-slate-600">
+                {doctor.degree && <li className="flex gap-2"><GraduationCap className="h-4 w-4 text-slate-400" /> {doctor.degree}</li>}
+                {doctor.experience && <li className="flex gap-2"><Briefcase className="h-4 w-4 text-slate-400" /> {doctor.experience} experience</li>}
+                {doctor.address?.line1 && (
+                  <li className="flex gap-2">
+                    <MapPin className="h-4 w-4 text-slate-400" /> {doctor.address.line1}
+                    {doctor.address.line2 && `, ${doctor.address.line2}`}
+                  </li>
+                )}
+              </ul>
+              <p className="text-sm leading-relaxed text-slate-600">
+                {doctor.about ||
+                  `${doctor.name} is committed to comprehensive care, with a focus on early diagnosis and effective treatment.`}
+              </p>
+            </div>
           </div>
 
-          {doctor.address?.line1 && (
-            <p className="text-gray-600 text-sm">
-              📍 {doctor.address.line1}
-              {doctor.address.line2 && `, ${doctor.address.line2}`}
-            </p>
-          )}
-
-          {doctor.fees != null && (
-            <p className="pt-4 font-semibold text-gray-700">
-              Appointment Fee: <span className="text-[#3949AB] font-bold">₹{doctor.fees}</span>
-            </p>
-          )}
+          <div className="card p-6">
+            <h2 className="mb-5 flex items-center gap-2 text-lg font-bold text-slate-900">
+              <MessageSquare className="h-5 w-5 text-brand-600" /> Patient reviews
+              {doctor.reviewCount > 0 && <span className="text-sm font-normal text-slate-500">· {doctor.rating.toFixed(1)} average</span>}
+            </h2>
+            {reviews.length ? (
+              <ul className="divide-y divide-slate-100">
+                {reviews.map((r) => (
+                  <li key={r._id} className="py-4 first:pt-0 last:pb-0">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <span className="grid h-9 w-9 place-items-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">
+                          {r.patient[0]}
+                        </span>
+                        <div>
+                          <p className="text-sm font-semibold text-slate-800">{r.patient}</p>
+                          <Stars value={r.rating} size={13} />
+                        </div>
+                      </div>
+                      <span className="text-xs text-slate-400">{new Date(r.createdAt).toLocaleDateString("en-IN")}</span>
+                    </div>
+                    {r.comment && <p className="mt-2 text-sm text-slate-600">{r.comment}</p>}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-slate-500">No reviews yet. Patients can review after their appointment is approved.</p>
+            )}
+          </div>
         </div>
-      </div>
 
-      <div className="max-w-5xl mx-auto mt-10 bg-white shadow-md rounded-2xl p-8">
-        <h3 className="text-xl font-semibold text-gray-900 mb-4">Select Date & Time Slot</h3>
+        {/* Right: booking */}
+        <aside className="card h-fit space-y-6 p-6 lg:sticky lg:top-24">
+          <div className="flex items-center justify-between">
+            <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
+              <CalendarDays className="h-5 w-5 text-brand-600" /> Book a visit
+            </h2>
+            {doctor.fees != null && <span className="text-lg font-bold text-slate-900">₹{doctor.fees}</span>}
+          </div>
 
-        <div className="flex flex-wrap gap-3 mb-6">
-          {DATES.map((date) => (
-            <button key={date} onClick={() => setSelectedDate(date)} className={btn(selectedDate === date)}>
-              {date}
-            </button>
+          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+            {DATES.map((d) => (
+              <button
+                key={d.value}
+                onClick={() => {
+                  setSelectedDate(d.value);
+                  setSelectedTime("");
+                }}
+                className={`flex min-w-[3.75rem] flex-col items-center rounded-xl border px-2 py-2.5 transition ${
+                  selectedDate === d.value
+                    ? "border-brand-600 bg-brand-600 text-white"
+                    : "border-slate-200 text-slate-600 hover:border-brand-300"
+                }`}
+              >
+                <span className="text-xs">{d.day}</span>
+                <span className="text-lg font-bold">{d.date}</span>
+                <span className="text-[10px] uppercase">{d.month}</span>
+              </button>
+            ))}
+          </div>
+
+          {SLOT_GROUPS.map(({ label, hours }) => (
+            <div key={label}>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</p>
+              <div className="grid grid-cols-3 gap-2">
+                {slotsFor(hours).map((t) => {
+                  const taken = booked.includes(t);
+                  return (
+                    <button
+                      key={t}
+                      disabled={taken}
+                      onClick={() => setSelectedTime(t)}
+                      title={taken ? "Already booked" : undefined}
+                      className={`rounded-lg border py-2 text-xs font-medium transition ${
+                        taken
+                          ? "cursor-not-allowed border-slate-100 bg-slate-50 text-slate-300 line-through"
+                          : selectedTime === t
+                          ? "border-brand-600 bg-brand-600 text-white"
+                          : "border-slate-200 text-slate-700 hover:border-brand-300 hover:bg-brand-50"
+                      }`}
+                    >
+                      {pretty(t)}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           ))}
-        </div>
 
-        <div className="flex flex-wrap gap-3 mb-8">
-          {TIME_SLOTS.map((time) => (
-            <button key={time} onClick={() => setSelectedTime(time)} className={btn(selectedTime === time)}>
-              {time}
-            </button>
-          ))}
-        </div>
+          <div>
+            <label className="label" htmlFor="symptoms">Describe your symptoms</label>
+            <textarea
+              id="symptoms"
+              className="input"
+              rows={3}
+              placeholder="e.g. Headache and dizziness for 3 days"
+              value={symptoms}
+              onChange={(e) => setSymptoms(e.target.value)}
+            />
+          </div>
 
-        <label className="block mb-2 font-medium text-gray-700">Describe your symptoms</label>
-        <textarea
-          className="w-full border p-3 rounded-lg mb-4"
-          rows={3}
-          placeholder="e.g. Headache and dizziness"
-          value={symptoms}
-          onChange={(e) => setSymptoms(e.target.value)}
-        />
-
-        <button
-          onClick={handleBook}
-          disabled={loading}
-          className="w-full bg-[#3949AB] text-white py-3 rounded-lg font-semibold hover:bg-[#2c3a9c] transition-all disabled:opacity-60"
-        >
-          {loading ? "Booking..." : isLoggedIn ? "Book Appointment" : "Login to Book"}
-        </button>
+          <button onClick={handleBook} disabled={loading} className="btn-primary w-full py-3 text-base">
+            {loading ? "Booking…" : isLoggedIn ? "Confirm booking" : "Log in to book"}
+          </button>
+          <p className="text-center text-xs text-slate-400">Greyed-out slots are already booked.</p>
+        </aside>
       </div>
-    </section>
+    </div>
   );
 };
 

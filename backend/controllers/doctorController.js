@@ -80,19 +80,34 @@ export const getDoctorProfile = async (req, res) => {
   }
 };
 
+// Allowed transitions for the doctor.
+const TRANSITIONS = {
+  approved: ["pending"],
+  cancelled: ["pending", "approved"],
+  completed: ["approved"],
+};
+
 export const updateAppointmentStatus = async (req, res) => {
   try {
     const { status } = req.body;
-    if (!["approved", "cancelled"].includes(status))
-      return res.status(400).json({ message: "Status must be 'approved' or 'cancelled'" });
+    if (!TRANSITIONS[status])
+      return res.status(400).json({ message: "Status must be approved, cancelled or completed" });
 
-    const updated = await Appointment.findOneAndUpdate(
-      { _id: req.params.id, doctorId: String(req.user._id) },
-      { status },
-      { new: true }
-    );
-    if (!updated) return res.status(404).json({ message: "Appointment not found" });
-    res.json(updated);
+    const appointment = await Appointment.findOne({ _id: req.params.id, doctorId: String(req.user._id) });
+    if (!appointment) return res.status(404).json({ message: "Appointment not found" });
+    if (!TRANSITIONS[status].includes(appointment.status))
+      return res.status(400).json({ message: `This appointment is already ${appointment.status}` });
+
+    // Approving issues the next queue token for that doctor's day.
+    if (status === "approved") {
+      const last = await Appointment.findOne({ doctorId: appointment.doctorId, date: appointment.date, token: { $ne: null } })
+        .sort({ token: -1 })
+        .select("token");
+      appointment.token = (last?.token || 0) + 1;
+    }
+    appointment.status = status;
+    await appointment.save();
+    res.json(appointment);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

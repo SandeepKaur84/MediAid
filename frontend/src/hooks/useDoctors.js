@@ -2,22 +2,34 @@ import { useEffect, useState } from "react";
 import api from "../api/api";
 import { doctors as demoDoctors, defaultDoctorImage } from "../assets/assets";
 
-// Doctors added by the admin (from the API) + the built-in demo doctors.
-// Fetched once per page load and shared by every component.
+// Doctors added by the admin (from the API) + the built-in demo doctors,
+// each with its average rating. Fetched once and shared by every component.
 let cache = null;
 let pending = null;
 
+const withRatings = (list, ratings) =>
+  list.map((d) => ({ ...d, rating: ratings[d._id]?.average || 0, reviewCount: ratings[d._id]?.count || 0 }));
+
 const loadDoctors = () => {
-  pending ??= api
-    .get("/doctors")
-    .then(({ data }) => data.map((d) => ({ ...d, image: d.image || defaultDoctorImage })))
-    .catch(() => [])
-    .then((fromApi) => (cache = [...fromApi, ...demoDoctors]));
+  pending ??= Promise.all([
+    api.get("/doctors").then((r) => r.data).catch(() => []),
+    api.get("/reviews/summary").then((r) => r.data).catch(() => ({})),
+  ]).then(([fromApi, ratings]) => {
+    const all = [...fromApi.map((d) => ({ ...d, image: d.image || defaultDoctorImage })), ...demoDoctors];
+    cache = withRatings(all, ratings);
+    return cache;
+  });
   return pending;
 };
 
+// Call after a review is posted so ratings refresh on next use.
+export const invalidateDoctors = () => {
+  cache = null;
+  pending = null;
+};
+
 export default function useDoctors() {
-  const [doctors, setDoctors] = useState(cache || demoDoctors);
+  const [doctors, setDoctors] = useState(cache || withRatings(demoDoctors, {}));
   const [loading, setLoading] = useState(!cache);
 
   useEffect(() => {

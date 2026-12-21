@@ -1,74 +1,63 @@
 import React from "react";
-import { HeartPulse, Users2, ShieldCheck } from "lucide-react";
+import { Link } from "react-router-dom";
+import { HeartPulse, Users2, ShieldCheck, Sparkles, Ticket, Star } from "lucide-react";
 
-const About = () => {
-  return (
-    <div className="bg-gray-50 min-h-screen">
-      {/* 🌈 Hero Section */}
-      <section className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-center py-20 px-6 md:px-20">
-        <h1 className="text-4xl md:text-5xl font-bold mb-4">About <span className="text-yellow-300">MediAid+</span></h1>
-        <p className="text-lg md:text-xl max-w-3xl mx-auto opacity-90 leading-relaxed">
-          Your trusted partner in making healthcare accessible, simple, and connected — anytime, anywhere.
+const VALUES = [
+  { Icon: HeartPulse, title: "Our mission", text: "Make it simple for anyone to reach the right doctor at the right time." },
+  { Icon: Users2, title: "Our vision", text: "A world where no patient waits in a crowded room without knowing when they'll be seen." },
+  { Icon: ShieldCheck, title: "Our values", text: "Transparency, trust and technology that respects patients' time and privacy." },
+];
+
+const DIFFERENT = [
+  { Icon: Sparkles, title: "Symptom-first", text: "Start from how you feel, not from a list of specialities you may not understand." },
+  { Icon: Ticket, title: "Queue transparency", text: "Every confirmed appointment gets a token and a live estimate of your wait." },
+  { Icon: Star, title: "Honest ratings", text: "Only patients with a real, confirmed visit can leave a review." },
+];
+
+const About = () => (
+  <div>
+    <section className="bg-gradient-to-b from-brand-50 to-slate-50 py-20 text-center">
+      <div className="container-page max-w-3xl">
+        <p className="eyebrow">About MediAid</p>
+        <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
+          Healthcare that starts with <span className="text-brand-600">you</span>
+        </h1>
+        <p className="mt-5 text-lg text-slate-600">
+          MediAid connects patients with trusted doctors — and removes the guesswork of who to see and how long you&apos;ll wait.
         </p>
-      </section>
+      </div>
+    </section>
 
-      {/* 💡 About Content */}
-      <section className="py-16 px-6 md:px-20 text-center">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-3xl font-semibold text-blue-700 mb-6">Who We Are</h2>
-          <p className="text-gray-700 text-lg leading-relaxed">
-            At <span className="font-semibold text-blue-600">MediAid+</span>, we believe that managing your health
-            should be as simple as booking a ticket. Our platform connects patients with trusted doctors, enabling
-            fast, secure, and stress-free appointment scheduling.
-          </p>
+    <section className="container-page grid gap-6 py-16 md:grid-cols-3">
+      {VALUES.map(({ Icon, title, text }) => (
+        <div key={title} className="card p-7">
+          <span className="mb-4 grid h-12 w-12 place-items-center rounded-xl bg-brand-50 text-brand-600"><Icon className="h-6 w-6" /></span>
+          <h3 className="text-lg font-bold text-slate-900">{title}</h3>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">{text}</p>
         </div>
+      ))}
+    </section>
 
-        {/* 🧩 Core Values Section */}
-        <div className="mt-16 grid md:grid-cols-3 gap-10">
-          {/* Mission */}
-          <div className="bg-white p-8 rounded-2xl shadow-lg hover:shadow-2xl transition transform hover:-translate-y-2">
-            <div className="flex justify-center mb-4">
-              <HeartPulse className="w-12 h-12 text-blue-600" />
+    <section className="bg-white py-16">
+      <div className="container-page">
+        <h2 className="section-title mb-10 text-center">What makes MediAid different</h2>
+        <div className="grid gap-8 md:grid-cols-3">
+          {DIFFERENT.map(({ Icon, title, text }) => (
+            <div key={title} className="flex gap-4">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-600 text-white"><Icon className="h-5 w-5" /></span>
+              <div>
+                <h3 className="font-bold text-slate-900">{title}</h3>
+                <p className="mt-1 text-sm text-slate-600">{text}</p>
+              </div>
             </div>
-            <h3 className="text-xl font-semibold text-blue-700 mb-3">Our Mission</h3>
-            <p className="text-gray-600">
-              To simplify healthcare access and empower patients to manage appointments with ease, trust, and confidence.
-            </p>
-          </div>
-
-          {/* Vision */}
-          <div className="bg-white p-8 rounded-2xl shadow-lg hover:shadow-2xl transition transform hover:-translate-y-2">
-            <div className="flex justify-center mb-4">
-              <Users2 className="w-12 h-12 text-indigo-600" />
-            </div>
-            <h3 className="text-xl font-semibold text-blue-700 mb-3">Our Vision</h3>
-            <p className="text-gray-600">
-              To create a world where every patient can connect with the right doctor in just a few clicks.
-            </p>
-          </div>
-
-          {/* Values */}
-          <div className="bg-white p-8 rounded-2xl shadow-lg hover:shadow-2xl transition transform hover:-translate-y-2">
-            <div className="flex justify-center mb-4">
-              <ShieldCheck className="w-12 h-12 text-green-600" />
-            </div>
-            <h3 className="text-xl font-semibold text-blue-700 mb-3">Our Values</h3>
-            <p className="text-gray-600">
-              Transparency, trust, and technology — building a bridge between care and convenience for everyone.
-            </p>
-          </div>
+          ))}
         </div>
-      </section>
-
-      {/* ❤️ Closing Section */}
-      <section className="bg-white py-12 text-center border-t">
-        <p className="text-gray-600 text-lg max-w-2xl mx-auto">
-          At <span className="font-semibold text-blue-600">MediAid+</span>, we are redefining how people connect with
-          healthcare professionals — one click at a time.
-        </p>
-      </section>
-    </div>
-  );
-};
+        <div className="mt-12 text-center">
+          <Link to="/symptom-checker" className="btn-primary px-6 py-3">Try the symptom checker</Link>
+        </div>
+      </div>
+    </section>
+  </div>
+);
 
 export default About;

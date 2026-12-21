@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useContext } from "react";
+import React, { lazy, Suspense, useContext, useEffect } from "react";
 import { Routes, Route, Navigate, Link, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -13,6 +13,7 @@ const MyProfile = lazy(() => import("./pages/MyProfile"));
 const Login = lazy(() => import("./pages/Login"));
 const About = lazy(() => import("./pages/About"));
 const Contact = lazy(() => import("./pages/Contact"));
+const SymptomChecker = lazy(() => import("./pages/SymptomChecker"));
 
 const RequireAuth = ({ children }) => {
   const { isLoggedIn } = useContext(AuthContext);
@@ -20,19 +21,31 @@ const RequireAuth = ({ children }) => {
   return isLoggedIn ? children : <Navigate to="/login" replace state={{ from: location.pathname }} />;
 };
 
+// Start each new page at the top.
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+};
+
 const NotFound = () => (
-  <div className="text-center py-32">
-    <h1 className="text-4xl font-bold text-[#2E3AA1] mb-4">Page not found</h1>
-    <Link to="/" className="text-blue-600 hover:underline">Go back home</Link>
+  <div className="container-page py-32 text-center">
+    <p className="eyebrow">404</p>
+    <h1 className="section-title mt-2 mb-6">Page not found</h1>
+    <Link to="/" className="btn-primary">Go back home</Link>
   </div>
 );
 
-const Loading = () => <p className="text-center py-20 text-gray-500">Loading...</p>;
+const Loading = () => <p className="py-24 text-center text-slate-500">Loading…</p>;
 
 function App() {
   return (
     <>
       <Navbar />
+      <ScrollToTop />
+      <main className="min-h-[60vh]">
       <Suspense fallback={<Loading />}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -44,9 +57,11 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/symptom-checker" element={<SymptomChecker />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
+      </main>
       <Footer />
     </>
   );

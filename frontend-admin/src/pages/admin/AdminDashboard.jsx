@@ -12,6 +12,13 @@ const SPECIALITIES = [
   "Gastroenterologist",
 ];
 
+const STATUS_CLS = {
+  pending: "bg-amber-50 text-amber-700",
+  approved: "bg-emerald-50 text-emerald-700",
+  completed: "bg-brand-50 text-brand-700",
+  cancelled: "bg-slate-100 text-slate-500",
+};
+
 const TABS = [
   { key: "dashboard", label: "Dashboard", Icon: LayoutDashboard },
   { key: "doctors", label: "Manage Doctors", Icon: Stethoscope },
@@ -22,12 +29,12 @@ const TABS = [
 const EMPTY_DOCTOR = { name: "", email: "", password: "", speciality: SPECIALITIES[0], degree: "", experience: "", fees: "" };
 
 const Table = ({ headers, rows, empty }) => (
-  <div className="overflow-x-auto bg-white rounded-xl shadow">
+  <div className="card overflow-x-auto">
     <table className="min-w-full border-collapse">
-      <thead className="bg-blue-100">
+      <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
         <tr>
           {headers.map((h) => (
-            <th key={h} className="p-3 text-left">{h}</th>
+            <th key={h} className="p-3 text-left font-semibold">{h}</th>
           ))}
         </tr>
       </thead>
@@ -109,21 +116,21 @@ function AdminDashboard() {
       onChange={(e) => setNewDoctor({ ...newDoctor, [name]: e.target.value })}
       required={["name", "email", "password"].includes(name)}
       minLength={name === "password" ? 6 : undefined}
-      className="border rounded p-2"
+      className="input"
     />
   );
 
   return (
-    <div className="min-h-screen flex bg-gray-100">
-      <aside className="w-64 bg-blue-700 text-white flex flex-col p-6">
-        <h1 className="text-2xl font-bold mb-8 text-center">🩺 MediAid Admin</h1>
+    <div className="min-h-screen flex bg-slate-50">
+      <aside className="w-64 bg-slate-900 text-slate-300 flex flex-col p-6">
+        <h1 className="text-2xl font-extrabold mb-8 text-white">Medi<span className="text-brand-400">Aid</span> <span className="text-sm font-medium text-slate-500">Admin</span></h1>
         <nav className="space-y-3">
           {TABS.map(({ key, label, Icon }) => (
             <button
               key={key}
               onClick={() => setActiveTab(key)}
               className={`flex items-center gap-3 w-full p-2 rounded-md transition ${
-                activeTab === key ? "bg-blue-500" : "hover:bg-blue-600"
+                activeTab === key ? "bg-brand-600 text-white" : "hover:bg-slate-800 hover:text-white"
               }`}
             >
               <Icon size={18} /> {label}
@@ -134,7 +141,7 @@ function AdminDashboard() {
         <div className="mt-auto">
           <button
             onClick={handleLogout}
-            className="flex items-center justify-center gap-2 bg-red-500 hover:bg-red-600 mt-6 w-full py-2 rounded"
+            className="flex items-center justify-center gap-2 bg-slate-800 hover:bg-red-600 hover:text-white mt-6 w-full py-2 rounded-xl"
           >
             <LogOut size={18} /> Logout
           </button>
@@ -143,7 +150,7 @@ function AdminDashboard() {
 
       <main className="flex-1 p-8 overflow-x-hidden">
         <div className="flex justify-between items-center mb-8">
-          <h2 className="text-3xl font-semibold text-gray-800">Welcome, {admin?.name || "Admin"}</h2>
+          <h2 className="text-2xl font-bold text-slate-900">Welcome, {admin?.name || "Admin"}</h2>
           <span className="text-gray-600">Role: Admin</span>
         </div>
 
@@ -152,11 +159,11 @@ function AdminDashboard() {
         {activeTab === "dashboard" && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             {[
-              ["Doctors", stats.doctors, "border-blue-600 text-blue-700"],
+              ["Doctors", stats.doctors, "border-brand-600 text-brand-700"],
               ["Patients", stats.patients, "border-green-600 text-green-600"],
               ["Appointments", stats.appointments, "border-purple-600 text-purple-600"],
             ].map(([label, value, color]) => (
-              <div key={label} className={`bg-white p-6 rounded-xl shadow text-center border-t-4 ${color}`}>
+              <div key={label} className={`card p-6 border-t-4 ${color}`}>
                 <h3 className="text-xl font-semibold text-gray-800">{label}</h3>
                 <p className="text-4xl font-bold">{value}</p>
               </div>
@@ -166,7 +173,7 @@ function AdminDashboard() {
 
         {activeTab === "doctors" && (
           <section className="space-y-6">
-            <form onSubmit={handleAddDoctor} className="bg-white p-6 rounded-xl shadow grid grid-cols-1 md:grid-cols-4 gap-3">
+            <form onSubmit={handleAddDoctor} className="card p-6 grid grid-cols-1 md:grid-cols-4 gap-3">
               <h3 className="md:col-span-4 text-xl font-semibold">Add Doctor</h3>
               {field("name", "Full name (e.g. Dr. A. Kumar)")}
               {field("email", "Login email", "email")}
@@ -174,7 +181,7 @@ function AdminDashboard() {
               <select
                 value={newDoctor.speciality}
                 onChange={(e) => setNewDoctor({ ...newDoctor, speciality: e.target.value })}
-                className="border rounded p-2"
+                className="input"
               >
                 {SPECIALITIES.map((s) => (
                   <option key={s}>{s}</option>
@@ -183,7 +190,7 @@ function AdminDashboard() {
               {field("degree", "Degree (e.g. MBBS)")}
               {field("experience", "Experience (e.g. 5 Years)")}
               {field("fees", "Fees (₹)", "number")}
-              <button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white rounded p-2 font-medium">
+              <button type="submit" className="btn-primary">
                 Add Doctor
               </button>
             </form>
@@ -192,14 +199,14 @@ function AdminDashboard() {
               headers={["Name", "Speciality", "Email", "Actions"]}
               empty="No doctors yet."
               rows={doctors.map((doc) => (
-                <tr key={doc._id} className="border-b hover:bg-gray-50">
+                <tr key={doc._id} className="border-t border-slate-100 hover:bg-slate-50">
                   <td className="p-3">{doc.name}</td>
                   <td className="p-3">{doc.speciality}</td>
                   <td className="p-3">{doc.email}</td>
                   <td className="p-3">
                     <button
                       onClick={() => handleRemoveDoctor(doc)}
-                      className="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded"
+                      className="btn-danger px-3 py-1.5 text-xs"
                     >
                       Remove
                     </button>
@@ -215,7 +222,7 @@ function AdminDashboard() {
             headers={["Name", "Email", "Phone", "Age", "Gender"]}
             empty="No patients yet."
             rows={patients.map((p) => (
-              <tr key={p._id} className="border-b hover:bg-gray-50">
+              <tr key={p._id} className="border-t border-slate-100 hover:bg-slate-50">
                 <td className="p-3">{p.fullName}</td>
                 <td className="p-3">{p.email}</td>
                 <td className="p-3">{p.phone}</td>
@@ -231,12 +238,12 @@ function AdminDashboard() {
             headers={["Patient", "Doctor", "Date", "Time", "Status"]}
             empty="No appointments yet."
             rows={appointments.map((a) => (
-              <tr key={a._id} className="border-b hover:bg-gray-50">
+              <tr key={a._id} className="border-t border-slate-100 hover:bg-slate-50">
                 <td className="p-3">{a.userId?.fullName || "Deleted patient"}</td>
                 <td className="p-3">{doctorName(a.doctorId)}</td>
                 <td className="p-3">{a.date}</td>
                 <td className="p-3">{a.time}</td>
-                <td className="p-3 capitalize">{a.status}</td>
+                <td className="p-3"><span className={`badge ${STATUS_CLS[a.status]}`}>{a.status}</span></td>
               </tr>
             ))}
           />

@@ -1,7 +1,7 @@
 import React from "react";
-import { assets } from "../assets/assets";
 import { Link } from "react-router-dom";
-import { Facebook, Instagram, Twitter, Linkedin } from "lucide-react";
+import { Facebook, Instagram, Twitter, Linkedin, MapPin, Phone, Mail } from "lucide-react";
+import Logo from "./Logo";
 
 const SOCIALS = [
   { href: "https://facebook.com", Icon: Facebook, label: "Facebook" },
@@ -10,94 +10,61 @@ const SOCIALS = [
   { href: "https://linkedin.com", Icon: Linkedin, label: "LinkedIn" },
 ];
 
-const Footer = () => {
-  return (
-    <footer className="bg-gray-900 text-gray-300 py-10 mt-20 border-t border-gray-700">
-      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-10">
-        {/* ----- Column 1: Brand Info ----- */}
-        <div>
-          <div className="flex items-center gap-3 mb-4">
-            <img src={assets.logo} alt="logo" className="w-10 h-10" />
-            <h2 className="text-xl font-bold text-white">MediAid</h2>
-          </div>
-          <p className="text-sm text-gray-400 leading-relaxed">
-            MediAid is your trusted platform for finding expert doctors and
-            booking online consultations. We ensure reliable healthcare,
-            anytime, anywhere.
-          </p>
+const COLUMNS = [
+  { title: "Patients", links: [["Find Doctors", "/doctors"], ["Symptom Checker", "/symptom-checker"], ["My Appointments", "/my-appointments"]] },
+  { title: "Company", links: [["About Us", "/about"], ["Contact", "/contact"]] },
+];
+
+const Footer = () => (
+  <footer className="mt-24 bg-slate-900 text-slate-400">
+    <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="space-y-4">
+        <Logo light />
+        <p className="text-sm leading-relaxed">
+          Check your symptoms, find the right specialist and track your place in the queue — all in one place.
+        </p>
+        <div className="flex gap-3">
+          {SOCIALS.map(({ href, Icon, label }) => (
+            <a
+              key={label}
+              href={href}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={label}
+              className="grid h-9 w-9 place-items-center rounded-lg bg-slate-800 transition hover:bg-brand-600 hover:text-white"
+            >
+              <Icon className="h-4 w-4" />
+            </a>
+          ))}
         </div>
+      </div>
 
-        {/* ----- Column 2: Quick Links ----- */}
-        <div>
-          <h3 className="text-lg font-semibold text-white mb-4">
-            Quick Links
-          </h3>
-          <ul className="space-y-3 text-sm">
-            <li>
-              <Link
-                to="/"
-                className="hover:text-blue-400 transition-colors duration-200"
-              >
-                Home
-              </Link>
-            </li>
-            <li>
-              <Link
-                to="/doctors"
-                className="hover:text-blue-400 transition-colors duration-200"
-              >
-                Doctors
-              </Link>
-            </li>
-            <li>
-              <Link
-                to="/about"
-                className="hover:text-blue-400 transition-colors duration-200"
-              >
-                About Us
-              </Link>
-            </li>
-            <li>
-              <Link
-                to="/contact"
-                className="hover:text-blue-400 transition-colors duration-200"
-              >
-                Contact
-              </Link>
-            </li>
-          </ul>
-        </div>
-
-        {/* ----- Column 3: Get in Touch ----- */}
-        <div>
-          <h3 className="text-lg font-semibold text-white mb-4">
-            Get in Touch
-          </h3>
-          <ul className="space-y-3 text-sm text-gray-400">
-            <li>
-              📍 GNA University, Phagwara, Punjab, India
-            </li>
-            <li>📞 +91 98765 43210</li>
-            <li>✉️ support@mediaid.com</li>
-          </ul>
-
-          {/* Social Icons */}
-          <div className="flex gap-4 mt-5">
-            {SOCIALS.map(({ href, Icon, label }) => (
-              <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label} className="hover:text-blue-400">
-                <Icon size={20} />
-              </a>
+      {COLUMNS.map(({ title, links }) => (
+        <div key={title}>
+          <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white">{title}</h3>
+          <ul className="space-y-2.5 text-sm">
+            {links.map(([label, to]) => (
+              <li key={to}>
+                <Link to={to} className="transition hover:text-brand-300">{label}</Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
-      </div>
+      ))}
 
-      {/* ----- Bottom Bar ----- */}
-      <div className="border-t border-gray-700 mt-10 pt-4 text-center text-sm text-gray-500">
-        © {new Date().getFullYear()} MediAid. All rights reserved.
+      <div>
+        <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white">Get in touch</h3>
+        <ul className="space-y-3 text-sm">
+          <li className="flex gap-2"><MapPin className="h-4 w-4 shrink-0 text-brand-400" /> GNA University, Phagwara, Punjab</li>
+          <li className="flex gap-2"><Phone className="h-4 w-4 shrink-0 text-brand-400" /> +91 98765 43210</li>
+          <li className="flex gap-2"><Mail className="h-4 w-4 shrink-0 text-brand-400" /> support@mediaid.com</li>
+        </ul>
       </div>
-    </footer>
-  );
-};
+    </div>
+    <div className="border-t border-slate-800 py-5 text-center text-xs">
+      © {new Date().getFullYear()} MediAid. For emergencies call 112. MediAid does not replace professional medical advice.
+    </div>
+  </footer>
+);
 
 export default Footer;
