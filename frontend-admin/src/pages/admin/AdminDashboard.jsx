@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Users, CalendarDays, Stethoscope, LogOut, LayoutDashboard, Check, X, CheckCheck } from "lucide-react";
+import { Users, CalendarDays, Stethoscope, LogOut, LayoutDashboard, Check, X, CheckCheck, Mail, Trash2 } from "lucide-react";
 import api, { logout } from "../../api/api";
 
 const SPECIALITIES = [
@@ -33,6 +33,7 @@ const TABS = [
   { key: "doctors", label: "Manage Doctors", Icon: Stethoscope },
   { key: "patients", label: "Manage Patients", Icon: Users },
   { key: "appointments", label: "Appointments", Icon: CalendarDays },
+  { key: "messages", label: "Messages", Icon: Mail },
 ];
 
 const EMPTY_DOCTOR = { name: "", email: "", password: "", speciality: SPECIALITIES[0], gender: "", degree: "", experience: "", fees: "" };
@@ -65,6 +66,7 @@ function AdminDashboard() {
   const [doctors, setDoctors] = useState([]);
   const [patients, setPatients] = useState([]);
   const [appointments, setAppointments] = useState([]);
+  const [messages, setMessages] = useState([]);
   const [newDoctor, setNewDoctor] = useState(EMPTY_DOCTOR);
   const [error, setError] = useState("");
   const navigate = useNavigate();
@@ -76,19 +78,42 @@ function AdminDashboard() {
       api.get("/admin/doctors"),
       api.get("/admin/patients"),
       api.get("/admin/appointments"),
+      api.get("/admin/messages"),
     ])
-      .then(([p, s, d, pt, a]) => {
+      .then(([p, s, d, pt, a, m]) => {
         setAdmin(p.data);
         setStats(s.data);
         setDoctors(d.data);
         setPatients(pt.data);
         setAppointments(a.data);
+        setMessages(m.data);
       })
       .catch(() => setError("Could not load admin data. Is the backend running?"));
   }, []);
 
   const doctorName = (id) => doctors.find((d) => d._id === id)?.name || DEMO_DOCTORS[id] || id;
   const pendingCount = appointments.filter((a) => a.status === "pending").length;
+  const unreadCount = messages.filter((m) => !m.read).length;
+  const badges = { appointments: pendingCount, messages: unreadCount };
+
+  const markRead = async (id) => {
+    try {
+      await api.patch(`/admin/messages/${id}/read`);
+      setMessages((prev) => prev.map((m) => (m._id === id ? { ...m, read: true } : m)));
+    } catch (err) {
+      alert(err.response?.data?.message || "Could not update message");
+    }
+  };
+
+  const removeMessage = async (id) => {
+    if (!window.confirm("Delete this message?")) return;
+    try {
+      await api.delete(`/admin/messages/${id}`);
+      setMessages((prev) => prev.filter((m) => m._id !== id));
+    } catch (err) {
+      alert(err.response?.data?.message || "Could not delete message");
+    }
+  };
 
   const updateStatus = async (id, status) => {
     try {
@@ -166,8 +191,8 @@ function AdminDashboard() {
               }`}
             >
               <Icon size={18} /> {label}
-              {key === "appointments" && pendingCount > 0 && (
-                <span className="ml-auto rounded-full bg-amber-400 px-2 text-xs font-bold text-slate-900">{pendingCount}</span>
+              {badges[key] > 0 && (
+                <span className="ml-auto rounded-full bg-amber-400 px-2 text-xs font-bold text-slate-900">{badges[key]}</span>
               )}
             </button>
           ))}
@@ -295,6 +320,38 @@ function AdminDashboard() {
               </tr>
             ))}
           />
+        )}
+        {activeTab === "messages" && (
+          <section className="space-y-4">
+            {messages.length === 0 && <div className="card p-6 text-gray-500">No messages yet.</div>}
+            {messages.map((m) => (
+              <article key={m._id} className={`card p-5 ${m.read ? "" : "border-l-4 border-l-amber-400"}`}>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="font-semibold text-slate-900">
+                      {m.name} {!m.read && <span className="badge ml-2 bg-amber-50 text-amber-700">new</span>}
+                    </p>
+                    <a href={`mailto:${m.email}`} className="text-sm text-brand-600 hover:underline">{m.email}</a>
+                  </div>
+                  <span className="text-xs text-slate-400">{new Date(m.createdAt).toLocaleString()}</span>
+                </div>
+                <p className="mt-3 whitespace-pre-wrap text-slate-700">{m.message}</p>
+                <div className="mt-4 flex gap-2">
+                  <a href={`mailto:${m.email}?subject=${encodeURIComponent("Re: your message to MediAid")}`} className="btn-primary px-3 py-1.5 text-xs">
+                    <Mail className="h-3.5 w-3.5" /> Reply
+                  </a>
+                  {!m.read && (
+                    <button onClick={() => markRead(m._id)} className="btn-outline px-3 py-1.5 text-xs">
+                      <Check className="h-3.5 w-3.5" /> Mark read
+                    </button>
+                  )}
+                  <button onClick={() => removeMessage(m._id)} className="btn-danger px-3 py-1.5 text-xs">
+                    <Trash2 className="h-3.5 w-3.5" /> Delete
+                  </button>
+                </div>
+              </article>
+            ))}
+          </section>
         )}
       </main>
     </div>

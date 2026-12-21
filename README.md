@@ -78,6 +78,7 @@ It is fully rule-based ([`frontend/src/data/symptoms.js`](./frontend/src/data/sy
 
 **Admins** (staff panel)
 - Dashboard stats (doctors, patients, appointments)
+- Read and reply to contact-form messages (saved in the database; email notification is optional)
 - Add and remove doctors (doctor accounts are created here)
 - View all patients and appointments; approve, decline or complete any booking (including the built-in demo doctors, who have no login)
 

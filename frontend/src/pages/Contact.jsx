@@ -67,7 +67,7 @@ const Contact = () => {
           </div>
           <div>
             <label htmlFor="message" className="label">Message</label>
-            <textarea id="message" name="message" rows={6} value={form.message} onChange={set} required className="input" />
+            <textarea id="message" name="message" rows={6} maxLength={2000} value={form.message} onChange={set} required className="input" />
           </div>
           <button type="submit" disabled={loading} className="btn-primary w-full py-3">
             <Send className="h-4 w-4" /> {loading ? "Sending…" : "Send message"}

@@ -1,6 +1,6 @@
 // Creates demo accounts for local development: `npm run seed`.
 // Safe to run more than once: existing accounts (by email) are left unchanged.
-// The demo logins are listed in README.md under "Demo accounts".
+// The demo logins are shown as hints on the login pages.
 import "dotenv/config";
 import mongoose from "mongoose";
 import Admin from "./models/Admin.js";
@@ -60,4 +60,4 @@ await ensure(Admin, DEMO_ACCOUNTS.admin, "admin");
 for (const d of DEMO_ACCOUNTS.doctors) await ensure(Doctor, d, "doctor");
 await ensure(User, DEMO_ACCOUNTS.patient, "patient");
 await mongoose.disconnect();
-console.log("Done. See README.md → Demo accounts for the logins.");
+console.log("Done. Demo accounts are ready.");

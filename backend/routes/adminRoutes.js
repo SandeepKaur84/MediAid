@@ -8,6 +8,7 @@ import {
   getAppointments,
 } from "../controllers/adminController.js";
 import { adminUpdateAppointmentStatus } from "../controllers/doctorController.js";
+import { getMessages, markMessageRead, deleteMessage } from "../controllers/contactController.js";
 
 const router = express.Router();
 router.use(protect, authorize("admin"));
@@ -18,5 +19,8 @@ router.get("/doctors", getDoctors);
 router.get("/patients", getPatients);
 router.get("/appointments", getAppointments);
 router.put("/appointments/:id/status", adminUpdateAppointmentStatus);
+router.get("/messages", getMessages);
+router.patch("/messages/:id/read", markMessageRead);
+router.delete("/messages/:id", deleteMessage);
 
 export default router;
