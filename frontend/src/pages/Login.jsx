@@ -92,8 +92,12 @@ const Login = () => {
               {input("address", "Address")}
             </>
           )}
-          {input("email", "Email", "email", { autoComplete: "email" })}
-          {input("password", "Password", "password", { minLength: 6, autoComplete: isLogin ? "current-password" : "new-password" })}
+          {input("email", "Email", "email", { autoComplete: "email", placeholder: isLogin ? "patient@mediaid.test" : "" })}
+          {input("password", "Password", "password", {
+            minLength: 6,
+            autoComplete: isLogin ? "current-password" : "new-password",
+            placeholder: isLogin ? "Patient@123" : "",
+          })}
 
           <button type="submit" disabled={submitting} className="btn-primary w-full py-3">
             {submitting ? "Please wait…" : isLogin ? "Log in" : "Create account"}
