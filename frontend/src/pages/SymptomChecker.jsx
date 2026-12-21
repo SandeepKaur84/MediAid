@@ -121,7 +121,7 @@ const SymptomChecker = () => {
               {RED_FLAGS.map((f) => (
                 <button
                   key={f.id}
-                  onClick={() => setFlags(toggle(flags, f.id))}
+                  onClick={() => setFlags((cur) => toggle(cur, f.id))}
                   className={flags.includes(f.id) ? "chip border-red-600 bg-red-600 text-white" : "chip-off hover:border-red-300 hover:text-red-700"}
                 >
                   {f.label}
@@ -138,7 +138,7 @@ const SymptomChecker = () => {
                   {symptoms.map((s) => (
                     <button
                       key={s.id}
-                      onClick={() => setSelected(toggle(selected, s.id))}
+                      onClick={() => setSelected((cur) => toggle(cur, s.id))}
                       className={selected.includes(s.id) ? "chip-on" : "chip-off"}
                     >
                       {s.label}
