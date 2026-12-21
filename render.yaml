@@ -1,0 +1,24 @@
+# Render Blueprint: one web service runs the API and serves both websites.
+#   /         patient site   (frontend/dist)
+#   /staff/   staff panel    (frontend-admin/dist)
+#   /api/...  REST API       (backend)
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: mediaid
+    runtime: node
+    plan: free
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGO_URI          # MongoDB Atlas connection string (ends with /mediAid)
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true     # Render creates a long random secret
+      - key: EMAIL_USER         # optional: Gmail address for the contact form
+        sync: false
+      - key: EMAIL_PASS         # optional: Gmail app password
+        sync: false

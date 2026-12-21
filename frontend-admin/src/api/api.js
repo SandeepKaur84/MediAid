@@ -1,7 +1,8 @@
 import axios from "axios";
+import { API_URL } from "../config";
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
+  baseURL: API_URL,
 });
 
 api.interceptors.request.use((config) => {
@@ -17,7 +18,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && localStorage.getItem("token")) {
       localStorage.removeItem("token");
       localStorage.removeItem("role");
-      window.location.assign("/admin/login");
+      window.location.assign(`${import.meta.env.BASE_URL}admin/login`); // BASE_URL is "/staff/" in production
     }
     return Promise.reject(error);
   }

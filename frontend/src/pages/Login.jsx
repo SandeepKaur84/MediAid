@@ -5,6 +5,7 @@ import api from "../api/api";
 import { AuthContext } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import Logo from "../components/Logo";
+import { ADMIN_URL } from "../config";
 
 const EMPTY = { fullName: "", email: "", password: "", age: "", gender: "", phone: "", address: "" };
 
@@ -107,7 +108,7 @@ const Login = () => {
         </p>
         <p className="mt-3 text-center text-xs text-slate-400">
           Are you a doctor?{" "}
-          <a href={import.meta.env.VITE_ADMIN_URL || "http://localhost:5174/"} target="_blank" rel="noreferrer" className="underline">
+          <a href={ADMIN_URL} target="_blank" rel="noreferrer" className="underline">
             Doctor login
           </a>
         </p>

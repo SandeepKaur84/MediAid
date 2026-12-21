@@ -3,8 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { ChevronDown, Menu, X, User, CalendarCheck, LogOut, Sparkles } from "lucide-react";
 import { AuthContext } from "../context/AuthContext";
 import Logo from "./Logo";
-
-const ADMIN_URL = import.meta.env.VITE_ADMIN_URL || "http://localhost:5174/";
+import { ADMIN_URL } from "../config";
 
 const LINKS = [
   { to: "/", label: "Home", end: true },

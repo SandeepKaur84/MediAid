@@ -95,9 +95,10 @@ It is fully rule-based ([`frontend/src/data/symptoms.js`](./frontend/src/data/sy
 ```
 MediAid/
 ├── backend/          REST API (Express + MongoDB)          → http://localhost:5000
-├── frontend/         Patient website                       → http://localhost:5173
-├── frontend-admin/   Staff panel for admins & doctors      → http://localhost:5174
-└── docs/screenshots/
+├── frontend/         Patient website                       → http://localhost:5173  (production: /)
+├── frontend-admin/   Staff panel for admins & doctors      → http://localhost:5174  (production: /staff/)
+├── package.json      Production build & start for all three
+└── render.yaml       One-click Render deployment
 ```
 
 ---
@@ -146,12 +147,51 @@ Then log in to the staff panel as **Admin** and add doctors under **Manage Docto
 
 > The site ships with 15 demo doctor profiles so it looks complete out of the box. Doctors added by the admin appear alongside them. Only admin-added doctors can log in and receive appointments in their dashboard.
 
-**Optional frontend settings** (`.env` in `frontend/` or `frontend-admin/`):
+**Optional:** the frontends need no settings. In development they call `http://localhost:5000/api`; in production they use `/api` on the same site. Set `VITE_API_URL` (and `VITE_ADMIN_URL` for the patient site) only if you host the parts on different domains. See `frontend/.env.example`.
 
-| Variable | Default |
+---
+
+## 🌍 Deployment: one Render service + MongoDB Atlas (free)
+
+In production a **single Render web service** runs the API and serves both websites:
+
+| URL | What |
 |---|---|
-| `VITE_API_URL` | `http://localhost:5000/api` |
-| `VITE_ADMIN_URL` (patient site only) | `http://localhost:5174/` |
+| `https://<your-app>.onrender.com/` | Patient site |
+| `https://<your-app>.onrender.com/staff/` | Staff panel (Admin / Doctor login) |
+| `https://<your-app>.onrender.com/api/...` | REST API (`/api/health` for health checks) |
+
+Everything is on one domain, so there is no CORS or frontend URL configuration. The root [`package.json`](./package.json) builds all three parts, and [`render.yaml`](./render.yaml) describes the service.
+
+**1. Database: MongoDB Atlas (about 5 minutes)**
+1. Sign up at [mongodb.com/atlas](https://www.mongodb.com/atlas) and create a free **M0** cluster.
+2. *Database Access* → **Add new database user** → username and password (avoid `@ : / ?` in the password, or URL-encode them).
+3. *Network Access* → **Add IP address** → **Allow access from anywhere** (`0.0.0.0/0`). Render's free tier has no fixed IP.
+4. *Connect* → *Drivers* → copy the connection string and add the database name before the `?`:
+   `mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/mediAid?retryWrites=true&w=majority`
+
+**2. App: Render (about 5 minutes + first build)**
+1. Sign up at [render.com](https://render.com) with your GitHub account.
+2. **New → Blueprint** → select this repository. Render reads `render.yaml`.
+3. Paste your Atlas string into `MONGO_URI`. `JWT_SECRET` is generated automatically. `EMAIL_USER` / `EMAIL_PASS` are optional (Gmail address + [app password](https://support.google.com/accounts/answer/185833)) and only needed for the contact form.
+4. Click **Apply**. The first build takes about 3–5 minutes. Then open `https://<your-app>.onrender.com`.
+
+**3. Create the first admin.** Either run the seed script on your computer against Atlas:
+
+```bash
+cd backend
+MONGO_URI="mongodb+srv://...your Atlas string..." npm run seed
+```
+
+or use the `curl` command from *Setup* with your Render URL. Then log in at `/staff/`.
+
+> ⚠️ The seed passwords are published in this README. On a public site, change them or create your own admin with `curl` instead.
+
+**Good to know**
+- Every push to `main` redeploys automatically.
+- The free service **sleeps after 15 minutes idle**. The first visit afterwards takes about 50 seconds.
+- Login and register are rate-limited (20 attempts per 15 minutes per IP), and the contact form to 5 messages per hour.
+- Test the production setup locally: `npm run build && npm start` at the repo root (with `backend/.env` filled in), then open `http://localhost:5000`.
 
 ---
 

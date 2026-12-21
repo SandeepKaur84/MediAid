@@ -1,0 +1,11 @@
+{
+  "name": "mediaid",
+  "private": true,
+  "description": "MediAid: builds the patient site and staff panel, then runs the API which serves both.",
+  "engines": { "node": ">=20.19" },
+  "scripts": {
+    "build": "npm ci --prefix backend --omit=dev && npm ci --prefix frontend --include=dev && npm run build --prefix frontend && npm ci --prefix frontend-admin --include=dev && npm run build --prefix frontend-admin",
+    "start": "npm start --prefix backend",
+    "seed": "npm run seed --prefix backend"
+  }
+}
