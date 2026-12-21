@@ -12,10 +12,7 @@ const MyProfile = () => {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const token = localStorage.getItem("token");
-        const res = await axios.get("/users/profile", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const res = await axios.get("/users/profile");
         setUser(res.data);
         setFormData(res.data);
       } catch (error) {
@@ -32,10 +29,8 @@ const MyProfile = () => {
   const handleSave = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem("token");
-      const res = await axios.put("/users/update-profile", formData, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const { fullName, age, gender, phone, address } = formData;
+      const res = await axios.put("/users/update-profile", { fullName, age, gender, phone, address });
       setUser(res.data.user);
       setFormData(res.data.user);
       setIsEditing(false);

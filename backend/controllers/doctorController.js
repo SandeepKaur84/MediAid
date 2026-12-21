@@ -1,84 +1,99 @@
-// controllers/doctorController.js
 import Doctor from "../models/Doctor.js";
+import Appointment from "../models/Appointment.js";
 
-// ✅ Add new doctor (Admin)
-export const addDoctor = async (req, res) => {
-  try {
-    const { name, speciality, degree, experience, about, fees, address } = req.body;
+const EDITABLE = ["name", "speciality", "degree", "experience", "about", "fees", "address", "email", "password"];
+const pick = (body) =>
+  Object.fromEntries(EDITABLE.filter((k) => body[k] !== undefined && body[k] !== "").map((k) => [k, body[k]]));
 
-    if (!name || !speciality)
-      return res.status(400).json({ message: "Name and speciality are required" });
-
-    const doctor = await Doctor.create({
-      name,
-      speciality,
-      degree,
-      experience,
-      about,
-      fees,
-      address,
-    });
-
-    res.status(201).json(doctor);
-  } catch (error) {
-    res.status(500).json({ message: "Error adding doctor", error: error.message });
-  }
-};
-
-// ✅ Get all doctors
+// ----- Public -----
 export const getAllDoctors = async (req, res) => {
   try {
-    const doctors = await Doctor.find();
-    res.status(200).json(doctors);
+    const filter = req.query.speciality
+      ? { speciality: new RegExp(`^${req.query.speciality.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") }
+      : {};
+    res.json(await Doctor.find(filter).sort({ createdAt: -1 }));
   } catch (error) {
     res.status(500).json({ message: "Error fetching doctors", error: error.message });
   }
 };
 
-// ✅ Get doctors by speciality
-export const getDoctorsBySpeciality = async (req, res) => {
-  try {
-    const { speciality } = req.params;
-    const doctors = await Doctor.find({ speciality });
-    res.status(200).json(doctors);
-  } catch (error) {
-    res.status(500).json({ message: "Error fetching doctors by speciality", error: error.message });
-  }
-};
-
-// ✅ Get single doctor by ID
 export const getDoctorById = async (req, res) => {
   try {
     const doctor = await Doctor.findById(req.params.id);
     if (!doctor) return res.status(404).json({ message: "Doctor not found" });
-    res.status(200).json(doctor);
-  } catch (error) {
-    res.status(500).json({ message: "Error fetching doctor", error: error.message });
+    res.json(doctor);
+  } catch {
+    res.status(404).json({ message: "Doctor not found" });
   }
 };
 
-// ✅ Update doctor (Admin only)
+// ----- Admin -----
+export const addDoctor = async (req, res) => {
+  try {
+    const data = pick(req.body);
+    if (!data.name || !data.speciality || !data.email || !data.password)
+      return res.status(400).json({ message: "Name, speciality, email and password are required" });
+    if (await Doctor.exists({ email: data.email.toLowerCase() }))
+      return res.status(400).json({ message: "Doctor already exists" });
+
+    const doctor = await Doctor.create(data);
+    const { password, ...safe } = doctor.toObject();
+    res.status(201).json(safe);
+  } catch (error) {
+    res.status(500).json({ message: "Error adding doctor", error: error.message });
+  }
+};
+
 export const updateDoctor = async (req, res) => {
   try {
     const doctor = await Doctor.findById(req.params.id);
     if (!doctor) return res.status(404).json({ message: "Doctor not found" });
-
-    const updatedDoctor = await Doctor.findByIdAndUpdate(req.params.id, req.body, { new: true });
-    res.status(200).json(updatedDoctor);
+    doctor.set(pick(req.body)); // save() so a new password gets hashed
+    await doctor.save();
+    const { password, ...safe } = doctor.toObject();
+    res.json(safe);
   } catch (error) {
     res.status(500).json({ message: "Error updating doctor", error: error.message });
   }
 };
 
-// ✅ Delete doctor (Admin only)
 export const deleteDoctor = async (req, res) => {
   try {
-    const doctor = await Doctor.findById(req.params.id);
+    const doctor = await Doctor.findByIdAndDelete(req.params.id);
     if (!doctor) return res.status(404).json({ message: "Doctor not found" });
-
-    await doctor.deleteOne();
-    res.status(200).json({ message: "Doctor deleted successfully" });
+    await Appointment.deleteMany({ doctorId: String(doctor._id) });
+    res.json({ message: "Doctor deleted successfully" });
   } catch (error) {
     res.status(500).json({ message: "Error deleting doctor", error: error.message });
+  }
+};
+
+// ----- Logged-in doctor -----
+export const getDoctorProfile = async (req, res) => {
+  try {
+    const appointments = await Appointment.find({ doctorId: String(req.user._id) })
+      .populate("userId", "fullName email phone")
+      .sort({ date: 1, time: 1 });
+    res.json({ doctor: req.user, appointments });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+export const updateAppointmentStatus = async (req, res) => {
+  try {
+    const { status } = req.body;
+    if (!["approved", "cancelled"].includes(status))
+      return res.status(400).json({ message: "Status must be 'approved' or 'cancelled'" });
+
+    const updated = await Appointment.findOneAndUpdate(
+      { _id: req.params.id, doctorId: String(req.user._id) },
+      { status },
+      { new: true }
+    );
+    if (!updated) return res.status(404).json({ message: "Appointment not found" });
+    res.json(updated);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
 };

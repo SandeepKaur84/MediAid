@@ -1,7 +1,9 @@
 import React, { useContext, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
-import { ChevronDown, Stethoscope } from "lucide-react"; // Added Stethoscope icon
+import { ChevronDown, Stethoscope } from "lucide-react";
+
+const ADMIN_URL = import.meta.env.VITE_ADMIN_URL || "http://localhost:5174/";
 
 const Navbar = () => {
   const { isLoggedIn, logout } = useContext(AuthContext);
@@ -116,7 +118,7 @@ const Navbar = () => {
                 Patient Login
               </Link>
               <a
-                href="http://localhost:5174/"
+                href={ADMIN_URL}
                 target="_blank"
                 rel="noreferrer"
                 className="border border-[#2E3AA1] text-[#2E3AA1] px-4 py-2 rounded-md hover:bg-[#2E3AA1] hover:text-white transition"

@@ -1,42 +1,55 @@
 import Appointment from "../models/Appointment.js";
 
-// ✅ Book Appointment
 export const bookAppointment = async (req, res) => {
   try {
-    console.log("📥 Incoming body:", req.body);
-    console.log("👤 Authenticated user:", req.user);
-
     const { doctorId, date, time, symptoms } = req.body;
-    const userId = req.user._id;
+    if (!doctorId || !date || !time || !symptoms?.trim())
+      return res.status(400).json({ message: "Doctor, date, time and symptoms are required" });
+
+    const today = new Date().toISOString().slice(0, 10);
+    if (date < today) return res.status(400).json({ message: "Cannot book a past date" });
+
+    const taken = await Appointment.exists({
+      doctorId,
+      date,
+      time,
+      status: { $ne: "cancelled" },
+    });
+    if (taken) return res.status(409).json({ message: "This slot is already booked" });
 
     const appointment = await Appointment.create({
-      userId,
+      userId: req.user._id,
       doctorId,
       date,
       time,
       symptoms,
     });
-
-    console.log("✅ Appointment created:", appointment);
     res.status(201).json({ message: "Appointment booked successfully", appointment });
   } catch (error) {
-    console.error("❌ Appointment booking error:", error);
     res.status(500).json({ message: error.message });
   }
 };
 
-// ✅ Get all appointments for logged-in user
 export const getUserAppointments = async (req, res) => {
   try {
-    const userId = req.user._id;
-
-    const appointments = await Appointment.find({ userId })
-      .populate("doctorId", "name speciality degree")
-      .sort({ createdAt: -1 });
-
-    res.status(200).json(appointments);
+    const appointments = await Appointment.find({ userId: req.user._id }).sort({ createdAt: -1 });
+    res.json(appointments);
   } catch (error) {
-    console.error("❌ Fetch appointments error:", error);
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// Patients may only cancel their own appointments.
+export const cancelAppointment = async (req, res) => {
+  try {
+    const appointment = await Appointment.findOneAndUpdate(
+      { _id: req.params.id, userId: req.user._id },
+      { status: "cancelled" },
+      { new: true }
+    );
+    if (!appointment) return res.status(404).json({ message: "Appointment not found" });
+    res.json({ message: "Appointment cancelled successfully", appointment });
+  } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };

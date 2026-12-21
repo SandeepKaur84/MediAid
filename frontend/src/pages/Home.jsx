@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
-import headerImg from "../assets/header_img.png";
+import headerImg from "../assets/header_img.webp";
 import TopDoctors from "../components/TopDoctors";
 import { specialityData } from "../assets/assets";
 

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import axios from "axios";
+import api from "../api/api";
 import { useNavigate } from "react-router-dom";
 
 function AdminDoctorLogin() {
@@ -11,12 +11,7 @@ function AdminDoctorLogin() {
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
-      const endpoint =
-        role === "admin"
-          ? "http://localhost:5000/api/auth/admin/login"
-          : "http://localhost:5000/api/auth/doctor/login";
-
-      const { data } = await axios.post(endpoint, { email, password });
+      const { data } = await api.post(`/auth/${role}/login`, { email, password });
 
       localStorage.setItem("token", data.token);
       localStorage.setItem("role", data.role);
@@ -33,6 +28,7 @@ function AdminDoctorLogin() {
       <div style={styles.card}>
         <div style={styles.toggleContainer}>
           <button
+            type="button"
             onClick={() => setRole("admin")}
             style={{
               ...styles.toggleButton,
@@ -42,6 +38,7 @@ function AdminDoctorLogin() {
             Admin
           </button>
           <button
+            type="button"
             onClick={() => setRole("doctor")}
             style={{
               ...styles.toggleButton,

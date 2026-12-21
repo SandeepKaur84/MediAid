@@ -1,15 +1,25 @@
 import mongoose from "mongoose";
+import bcrypt from "bcryptjs";
 
-const userSchema = new mongoose.Schema({
-  fullName: { type: String, required: true },
-  email: { type: String, required: true, unique: true },
-  password: { type: String, required: true },
-  age: { type: Number },
-  gender: { type: String },
-  phone: { type: String },
-  address: { type: String },
-  role: { type: String, enum: ["user", "doctor", "admin"], default: "user" },
+const userSchema = new mongoose.Schema(
+  {
+    fullName: { type: String, required: true, trim: true },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    password: { type: String, required: true, select: false },
+    age: Number,
+    gender: String,
+    phone: String,
+    address: String,
+  },
+  { timestamps: true }
+);
+
+userSchema.pre("save", async function () {
+  if (this.isModified("password")) this.password = await bcrypt.hash(this.password, 10);
 });
 
-const User = mongoose.model("User", userSchema);
-export default User;
+userSchema.methods.matchPassword = function (enteredPassword) {
+  return bcrypt.compare(enteredPassword, this.password);
+};
+
+export default mongoose.model("User", userSchema);

@@ -1,7 +1,14 @@
-// src/components/Footer.jsx
 import React from "react";
 import { assets } from "../assets/assets";
 import { Link } from "react-router-dom";
+import { Facebook, Instagram, Twitter, Linkedin } from "lucide-react";
+
+const SOCIALS = [
+  { href: "https://facebook.com", Icon: Facebook, label: "Facebook" },
+  { href: "https://instagram.com", Icon: Instagram, label: "Instagram" },
+  { href: "https://twitter.com", Icon: Twitter, label: "Twitter" },
+  { href: "https://linkedin.com", Icon: Linkedin, label: "LinkedIn" },
+];
 
 const Footer = () => {
   return (
@@ -58,14 +65,6 @@ const Footer = () => {
                 Contact
               </Link>
             </li>
-            <li>
-              <Link
-                to="/privacy-policy"
-                className="hover:text-blue-400 transition-colors duration-200"
-              >
-                Privacy Policy
-              </Link>
-            </li>
           </ul>
         </div>
 
@@ -84,38 +83,11 @@ const Footer = () => {
 
           {/* Social Icons */}
           <div className="flex gap-4 mt-5">
-            <a
-              href="https://facebook.com"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-blue-400 text-lg"
-            >
-              <i className="fab fa-facebook"></i>
-            </a>
-            <a
-              href="https://instagram.com"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-pink-400 text-lg"
-            >
-              <i className="fab fa-instagram"></i>
-            </a>
-            <a
-              href="https://twitter.com"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-blue-400 text-lg"
-            >
-              <i className="fab fa-twitter"></i>
-            </a>
-            <a
-              href="https://linkedin.com"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-blue-500 text-lg"
-            >
-              <i className="fab fa-linkedin"></i>
-            </a>
+            {SOCIALS.map(({ href, Icon, label }) => (
+              <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label} className="hover:text-blue-400">
+                <Icon size={20} />
+              </a>
+            ))}
           </div>
         </div>
       </div>

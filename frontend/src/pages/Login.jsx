@@ -1,10 +1,11 @@
 import React, { useState, useContext } from "react";
 import axios from "../api/api";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext"; // ✅ useContext import
 
 const Login = () => {
   const [isLogin, setIsLogin] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -16,6 +17,8 @@ const Login = () => {
   });
 
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo = location.state?.from || "/";
   const { login } = useContext(AuthContext); // ✅ Access login from context
 
   const handleChange = (e) => {
@@ -24,25 +27,19 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
     try {
-      if (isLogin) {
-        const res = await axios.post("/users/login", {
-          email: formData.email,
-          password: formData.password,
-        });
+      const { data } = isLogin
+        ? await axios.post("/users/login", { email: formData.email, password: formData.password })
+        : await axios.post("/users/register", formData);
 
-        // ✅ Save token via context — no manual reload needed
-        login(res.data.token);
-
-        alert("Login successful!");
-        navigate("/");
-      } else {
-        const res = await axios.post("/users/register", formData);
-        alert("Account created successfully!");
-        setIsLogin(true);
-      }
+      // Registration also returns a token, so the patient is logged straight in.
+      login(data.token);
+      navigate(redirectTo, { replace: true });
     } catch (error) {
       alert(error.response?.data?.message || "Something went wrong");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -113,6 +110,7 @@ const Login = () => {
             type="password"
             name="password"
             placeholder="Password"
+            minLength={6}
             className="w-full p-3 border rounded-md"
             onChange={handleChange}
             required
@@ -120,15 +118,17 @@ const Login = () => {
 
           <button
             type="submit"
-            className="w-full bg-[#2E3AA1] text-white p-3 rounded-md hover:bg-blue-700"
+            disabled={submitting}
+            className="w-full disabled:opacity-60 bg-[#2E3AA1] text-white p-3 rounded-md hover:bg-blue-700"
           >
-            {isLogin ? "Login" : "Sign Up"}
+            {submitting ? "Please wait..." : isLogin ? "Login" : "Sign Up"}
           </button>
         </form>
 
         <p className="text-center mt-4">
           {isLogin ? "Don't have an account?" : "Already have an account?"}{" "}
           <button
+            type="button"
             onClick={() => setIsLogin(!isLogin)}
             className="text-[#2E3AA1] hover:underline"
           >

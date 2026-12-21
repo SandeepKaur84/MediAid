@@ -7,13 +7,13 @@ MediAid is a full-stack doctor appointment management system that allows patient
 ## 📸 Preview
 
 ### 🏠 Home Page
-![Home](./frontend/public/Home.png)
+![Home](./docs/screenshots/Home.webp)
 
 ### 🩺 All Doctors
-![All Doctors](./frontend/public/AllDoctors.png)
+![All Doctors](./docs/screenshots/AllDoctors.webp)
 
 ### 📅 Book Appointment
-![Book Appointment](./frontend/public/BookAppointment.png)
+![Book Appointment](./docs/screenshots/BookAppointment.webp)
 
 ---
 
@@ -41,3 +41,33 @@ MediAid is a full-stack doctor appointment management system that allows patient
 ✅ Doctor Dashboard to Manage Appointments  
 ✅ Admin Panel for Doctor Management  
 ✅ Responsive UI with modern design  
+
+---
+
+## 🛠️ Setup
+
+```bash
+# 1. Backend (http://localhost:5000)
+cd backend
+cp .env.example .env      # fill in MONGO_URI, JWT_SECRET, EMAIL_USER, EMAIL_PASS
+npm install
+npm run dev
+
+# 2. Patient site (http://localhost:5173)
+cd frontend && npm install && npm run dev
+
+# 3. Admin / Doctor panel (http://localhost:5174)
+cd frontend-admin && npm install && npm run dev
+```
+
+**Create the first admin** (only the first one can be created without logging in):
+
+```bash
+curl -X POST http://localhost:5000/api/auth/admin/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Admin","email":"admin@mediaid.com","password":"changeme"}'
+```
+
+Then log in to the admin panel and add doctors from **Manage Doctors**. Each doctor can log in to the same panel (Doctor tab) to approve or cancel their appointments.
+
+Optional frontend env vars (`.env` in `frontend/` or `frontend-admin/`): `VITE_API_URL` (default `http://localhost:5000/api`) and, for the patient site, `VITE_ADMIN_URL` (default `http://localhost:5174/`).

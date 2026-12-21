@@ -21,7 +21,7 @@ const Contact = () => {
     setStatus("");
 
     try {
-      const res = await axios.post("/contact/send", formData);
+      await axios.post("/contact/send", formData);
       setStatus("✅ Message sent successfully!");
       setFormData({ name: "", email: "", message: "" });
     } catch (error) {

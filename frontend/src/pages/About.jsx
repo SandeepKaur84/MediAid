@@ -17,7 +17,7 @@ const About = () => {
         <div className="max-w-4xl mx-auto">
           <h2 className="text-3xl font-semibold text-blue-700 mb-6">Who We Are</h2>
           <p className="text-gray-700 text-lg leading-relaxed">
-            At <span className="font-semibold text-blue-600">MediCare+</span>, we believe that managing your health
+            At <span className="font-semibold text-blue-600">MediAid+</span>, we believe that managing your health
             should be as simple as booking a ticket. Our platform connects patients with trusted doctors, enabling
             fast, secure, and stress-free appointment scheduling.
           </p>

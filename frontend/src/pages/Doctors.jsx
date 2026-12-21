@@ -1,12 +1,13 @@
-// src/pages/AllDoctors.jsx
 import React, { useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { doctors, specialityData } from "../assets/assets";
+import { specialityData } from "../assets/assets";
+import useDoctors from "../hooks/useDoctors";
 import DoctorCard from "../components/DoctorCard";
 
 const Doctors = () => {
   const { speciality } = useParams(); // read URL param e.g. "/doctors/dermatologist"
   const navigate = useNavigate();
+  const { doctors } = useDoctors();
 
   // Filter logic: if speciality param exists, filter by it
   const filteredDoctors = speciality
@@ -64,15 +65,7 @@ const Doctors = () => {
           {filteredDoctors.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 justify-items-center">
               {filteredDoctors.map((doc) => (
-                <DoctorCard
-                  key={doc._id}
-                  _id={doc._id}
-                  image={doc.image}
-                  name={doc.name}
-                  speciality={doc.speciality}
-                  degree={doc.degree}
-                  experience={doc.experience}
-                />
+                <DoctorCard key={doc._id} {...doc} />
               ))}
             </div>
           ) : (
